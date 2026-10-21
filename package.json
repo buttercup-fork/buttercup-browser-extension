@@ -24,7 +24,8 @@
     "release:firefox:extension": "cd dist && web-ext build --overwrite-dest && cd .. && mv ./dist/web-ext-artifacts/*.zip ./release/firefox/",
     "release:firefox:source": "zip -r release/firefox/source.zip . --exclude=/.git* --exclude=/node_modules* --exclude=/.history* --exclude=/dist* --exclude=/release* --exclude=*.DS_Store*",
     "set-version": "node scripts/version.js",
-    "test": "run-s test:format",
+    "test": "run-s test:format test:unit",
+    "test:unit": "node --test \"test/**/*.test.mjs\"",
     "test:format": "prettier --check '{{source,test}/**/*.{ts,js},webpack.config.js}'"
   },
   "lint-staged": {
