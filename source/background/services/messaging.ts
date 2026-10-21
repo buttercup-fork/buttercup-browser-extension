@@ -47,6 +47,7 @@ import { markNotificationRead } from "./notifications.js";
 import { createNewTab, getExtensionURL } from "../../shared/library/extension.js";
 import { sendFrameMessage, sendTabsMessage } from "./tabs.js";
 import { getPopupSessions } from "./popupSessions.js";
+import { isAllowedForFramedExtensionPage, mayReadSavedLogin } from "../library/framedPages.js";
 import { otpURIToDigits } from "../../shared/library/otp.js";
 
 interface SenderFrame {
@@ -76,6 +77,33 @@ function getSenderFrame(sender: chrome.runtime.MessageSender): SenderFrame | nul
 
 function isPopupPageURL(url: string): boolean {
     return url.indexOf(getExtensionURL("popup.html")) === 0;
+}
+
+/**
+ * Whether the sender is one of the extension's own pages in a frame of a tab (not the
+ * toolbar popup, which has no tab, and not an extension tab, which is the top frame).
+ * Content scripts are not matched: their URL is the web page's.
+ */
+function isFramedExtensionPage(sender: chrome.runtime.MessageSender): boolean {
+    return (
+        !!sender.tab &&
+        typeof sender.frameId === "number" &&
+        sender.frameId !== 0 &&
+        !!sender.url &&
+        sender.url.indexOf(getExtensionURL("")) === 0
+    );
+}
+
+/** An extension page that is the whole tab (`full.html`), not a frame of a web page */
+function isExtensionTab(sender: chrome.runtime.MessageSender): boolean {
+    return !!sender.tab && sender.frameId === 0 && !!sender.url && sender.url.indexOf(getExtensionURL("")) === 0;
+}
+
+/** Which captured logins this sender may read or change: its own tab's, unless it is the toolbar popup or an extension tab */
+function savedLoginReader(sender: chrome.runtime.MessageSender): (capturedInTabID: number) => boolean {
+    const tabID = sender.tab?.id ?? null;
+    const extensionTab = isExtensionTab(sender);
+    return (capturedInTabID) => mayReadSavedLogin(capturedInTabID, { isExtensionTab: extensionTab, tabID });
 }
 
 async function requirePopupSession(sender: chrome.runtime.MessageSender) {
@@ -149,7 +177,7 @@ async function handleMessage(
                 throw new Error("No credentials ID provided");
             }
             log(`clear saved credentials prompt: ${credentialsID}`);
-            stopPromptForID(credentialsID);
+            stopPromptForID(credentialsID, savedLoginReader(sender));
             await sendTabsMessage({
                 type: TabEventType.CloseSaveDialog
             });
@@ -175,7 +203,7 @@ async function handleMessage(
             }
             log(`disable save prompt for credentials: ${credentialsID}`);
             try {
-                const credentials = getCredentialsForID(credentialsID);
+                const credentials = getCredentialsForID(credentialsID, savedLoginReader(sender));
                 const domain = credentials ? extractDomainFromCredentials(credentials) : null;
                 if (domain) {
                     log(`disable save prompt for domain: ${domain}`);
@@ -190,7 +218,7 @@ async function handleMessage(
             // login flows) re-triggers the save prompt on the next hop, since
             // the new domain isn't in the disabled list yet the credentials
             // are still marked promptSave=true.
-            stopPromptForID(credentialsID);
+            stopPromptForID(credentialsID, savedLoginReader(sender));
             await sendTabsMessage({
                 type: TabEventType.CloseSaveDialog
             });
@@ -292,7 +320,7 @@ async function handleMessage(
             if (!credentialsID) {
                 throw new Error("No credentials ID provided");
             }
-            let credentials = getCredentialsForID(credentialsID);
+            let credentials = getCredentialsForID(credentialsID, savedLoginReader(sender));
             if (credentials && excludeSaved && (await credentialsAlreadyStored(credentials))) {
                 credentials = null;
             }
@@ -580,6 +608,12 @@ export function initialise() {
     });
     browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
         if (sender.id !== browser.runtime.id) {
+            return;
+        }
+        if (isFramedExtensionPage(sender) && !isAllowedForFramedExtensionPage(request?.type)) {
+            // A copy of popup.html in a frame of a web page (the dialog, or one that
+            // the page framed itself) may not use the rest of the extension
+            sendResponse({ error: "Not available to a framed page" });
             return;
         }
         handleMessage(request, sender, sendResponse).catch((err) => {
