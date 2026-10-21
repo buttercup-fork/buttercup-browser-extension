@@ -1,4 +1,4 @@
-import { SearchResult, VaultSourceID } from "buttercup";
+import { EntryID, SearchResult, VaultSourceID } from "buttercup";
 import { Layerr } from "layerr";
 import { sendBackgroundMessage } from "../../shared/services/messaging.js";
 import { BackgroundMessageType, OTP, VaultSourceDescription } from "../types.js";
@@ -81,6 +81,60 @@ export async function promptUnlockVault(sourceID: VaultSourceID): Promise<void> 
     if (resp.error) {
         throw new Layerr(resp.error, "Failed prompting vault unlock");
     }
+}
+
+/**
+ * In-page dialog: fill the form this dialog serves with an entry (or one of its
+ * OTPs). The background looks the credentials up itself and sends them to the form's
+ * frame; nothing secret passes through the page.
+ */
+export async function fillFromPopup(args: {
+    entryID: EntryID;
+    otpURL?: string;
+    sourceID: VaultSourceID;
+}): Promise<void> {
+    const resp = await sendBackgroundMessage({
+        entryID: args.entryID,
+        otpURL: args.otpURL,
+        sourceID: args.sourceID,
+        type: BackgroundMessageType.FillFromPopup
+    });
+    if (resp.error) {
+        throw new Layerr(resp.error, "Failed filling the form");
+    }
+}
+
+/** In-page dialog: only the entries that match the URL of the frame that holds the form */
+export async function getPopupEntries(): Promise<Array<SearchResult>> {
+    const resp = await sendBackgroundMessage({
+        type: BackgroundMessageType.GetPopupEntries
+    });
+    if (resp.error) {
+        throw new Layerr(resp.error, "Failed fetching entries for this page");
+    }
+    return resp.searchResults ?? [];
+}
+
+/** In-page dialog: only the OTPs of the entries that match the form's frame */
+export async function getPopupOTPs(): Promise<Array<OTP>> {
+    const resp = await sendBackgroundMessage({
+        type: BackgroundMessageType.GetPopupOTPs
+    });
+    if (resp.error) {
+        throw new Layerr(resp.error, "Failed fetching OTPs for this page");
+    }
+    return resp.otps ?? [];
+}
+
+export async function redeemPopupToken(token: string): Promise<boolean> {
+    const resp = await sendBackgroundMessage({
+        token,
+        type: BackgroundMessageType.RedeemPopupToken
+    });
+    if (resp.error) {
+        throw new Layerr(resp.error, "Failed redeeming popup token");
+    }
+    return !!resp.redeemed;
 }
 
 export async function searchEntriesByTerm(term: string): Promise<Array<SearchResult>> {

@@ -33,11 +33,14 @@ export interface BackgroundMessage {
     entryProperties?: Record<string, string>;
     entryType?: EntryType;
     excludeSaved?: boolean;
+    formID?: string;
     groupID?: GroupID;
     notification?: string;
+    otpURL?: string;
     searchTerm?: string;
     sourceID?: VaultSourceID;
     text?: string;
+    token?: string;
     type: BackgroundMessageType;
     url?: string;
 }
@@ -45,11 +48,14 @@ export interface BackgroundMessage {
 export enum BackgroundMessageType {
     AuthenticateDesktopConnection = "authenticateDesktopConnection",
     CheckDesktopConnection = "checkDesktopConnection",
+    ClaimPopupToken = "claimPopupToken",
     ClearDesktopAuthentication = "clearDesktopAuthentication",
     ClearSavedCredentials = "clearSavedCredentials",
     ClearSavedCredentialsPrompt = "clearSavedCredentialsPrompt",
     DisableSavePromptForCredentials = "disableSavePromptForCredentials",
     DeleteDisabledDomains = "deleteDisabledDomains",
+    EndPopupSession = "endPopupSession",
+    FillFromPopup = "fillFromPopup",
     InitiateDesktopConnection = "initiateDesktopConnection",
     GetAutoLoginForTab = "getTabAutoLogin",
     GetConfiguration = "getConfiguration",
@@ -58,6 +64,8 @@ export enum BackgroundMessageType {
     GetDisabledDomains = "getDisabledDomains",
     GetLastSavedCredentials = "getLastSavedCredentials",
     GetOTPs = "getOTPs",
+    GetPopupEntries = "getPopupEntries",
+    GetPopupOTPs = "getPopupOTPs",
     GetRecentEntries = "getRecentEntries",
     GetSavedCredentials = "getCredentials",
     GetSavedCredentialsForID = "getCredentialsForID",
@@ -66,6 +74,8 @@ export enum BackgroundMessageType {
     OpenSaveCredentialsPage = "openSaveCredentials",
     PromptLockSource = "promptLockSource",
     PromptUnlockSource = "promptUnlockSource",
+    RedeemPopupToken = "redeemPopupToken",
+    RegisterPopupForm = "registerPopupForm",
     ResetSettings = "resetSettings",
     SaveCredentialsToVault = "saveCredentialsToVault",
     SaveUsedCredentials = "saveUsedCredentials",
@@ -86,7 +96,9 @@ export interface BackgroundResponse {
     locked?: boolean;
     opened?: boolean;
     otps?: Array<OTP>;
+    redeemed?: boolean;
     searchResults?: Array<SearchResult>;
+    token?: string | null;
     vaultSources?: Array<VaultSourceDescription>;
     vaultsTree?: VaultsTree;
 }
@@ -158,9 +170,10 @@ export interface TabEvent {
 }
 
 export enum TabEventType {
+    ClosePopup = "closePopup",
     CloseSaveDialog = "closeSaveDialog",
+    FillForm = "fillForm",
     GetFrameID = "getFrameID",
-    InputDetails = "inputDetails",
     OpenPopupDialog = "openPopupDialog"
 }
 

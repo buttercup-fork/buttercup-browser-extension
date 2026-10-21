@@ -45,7 +45,48 @@ import {
 } from "../types.js";
 import { markNotificationRead } from "./notifications.js";
 import { createNewTab, getExtensionURL } from "../../shared/library/extension.js";
-import { sendTabsMessage } from "./tabs.js";
+import { sendFrameMessage, sendTabsMessage } from "./tabs.js";
+import { getPopupSessions } from "./popupSessions.js";
+import { otpURIToDigits } from "../../shared/library/otp.js";
+
+interface SenderFrame {
+    documentId?: string;
+    frameId: number;
+    tabId: number;
+    url: string;
+}
+
+/**
+ * The tab, frame and URL of whoever sent a message, as the browser reports them. The
+ * page cannot set these, which is why a popup session is built from them and from
+ * nothing the popup says about itself.
+ */
+function getSenderFrame(sender: chrome.runtime.MessageSender): SenderFrame | null {
+    const tabId = sender.tab?.id;
+    if (typeof tabId !== "number" || typeof sender.frameId !== "number" || !sender.url) {
+        return null;
+    }
+    return {
+        documentId: (sender as { documentId?: string }).documentId,
+        frameId: sender.frameId,
+        tabId,
+        url: sender.url
+    };
+}
+
+function isPopupPageURL(url: string): boolean {
+    return url.indexOf(getExtensionURL("popup.html")) === 0;
+}
+
+async function requirePopupSession(sender: chrome.runtime.MessageSender) {
+    const frame = getSenderFrame(sender);
+    const session = frame && isPopupPageURL(frame.url) ? await getPopupSessions().getSession(frame) : null;
+    // (getSession also compares the document ID where the browser gives one)
+    if (!session) {
+        throw new Error("No popup session for this frame");
+    }
+    return session;
+}
 
 async function handleMessage(
     msg: BackgroundMessage,
@@ -413,13 +454,134 @@ async function handleMessage(
             sendResponse({});
             break;
         }
+        case BackgroundMessageType.RegisterPopupForm: {
+            // From the content script of the frame that holds the form
+            const { formID } = msg;
+            const frame = getSenderFrame(sender);
+            if (!formID || !frame || !/^https?:\/\//i.test(frame.url)) {
+                throw new Error("Cannot register a form for this sender");
+            }
+            await getPopupSessions().registerForm({ ...frame, formID });
+            sendResponse({});
+            break;
+        }
+        case BackgroundMessageType.ClaimPopupToken: {
+            // From the content script of the top frame, which mounts the popup
+            const { formID } = msg;
+            const frame = getSenderFrame(sender);
+            if (!formID || !frame) {
+                throw new Error("Cannot claim a popup token for this sender");
+            }
+            const token = await getPopupSessions().claimToken({ formID, frameId: frame.frameId, tabId: frame.tabId });
+            sendResponse({ token });
+            break;
+        }
+        case BackgroundMessageType.RedeemPopupToken: {
+            // From the popup iframe
+            const { token } = msg;
+            const frame = getSenderFrame(sender);
+            if (!token || !frame || !isPopupPageURL(frame.url)) {
+                throw new Error("Cannot redeem a popup token for this sender");
+            }
+            const session = await getPopupSessions().redeemToken({
+                documentId: frame.documentId,
+                frameId: frame.frameId,
+                tabId: frame.tabId,
+                token
+            });
+            sendResponse({ redeemed: !!session });
+            break;
+        }
+        case BackgroundMessageType.EndPopupSession: {
+            // From the content script of the top frame, when the popup closes
+            const frame = getSenderFrame(sender);
+            if (!frame || frame.frameId !== 0 || !/^https?:\/\//i.test(frame.url)) {
+                throw new Error("Cannot end a popup session for this sender");
+            }
+            await getPopupSessions().endSessionsForTab(frame.tabId);
+            sendResponse({});
+            break;
+        }
+        case BackgroundMessageType.GetPopupEntries: {
+            // Only the entries for the URL of the frame that holds the form
+            const session = await requirePopupSession(sender);
+            const searchResults = await searchEntriesByURL(session.url);
+            sendResponse({ searchResults });
+            break;
+        }
+        case BackgroundMessageType.GetPopupOTPs: {
+            const session = await requirePopupSession(sender);
+            const entries = await searchEntriesByURL(session.url);
+            const otps = (await getOTPs()).filter((otp) =>
+                entries.some((entry) => entry.id === otp.entryID && entry.sourceID === otp.sourceID)
+            );
+            sendResponse({ otps });
+            break;
+        }
+        case BackgroundMessageType.FillFromPopup: {
+            // The popup names an entry (or an OTP); the credentials are looked up here,
+            // only for an entry that matches the URL of the form's frame, and go to that
+            // frame only, over extension messaging
+            const { entryID, otpURL, sourceID } = msg;
+            const session = await requirePopupSession(sender);
+            if (!entryID || !sourceID) {
+                throw new Error("No entry provided");
+            }
+            const entries = await searchEntriesByURL(session.url);
+            const entry = entries.find((result) => result.id === entryID && result.sourceID === sourceID);
+            if (!entry) {
+                throw new Error("The entry does not match this page");
+            }
+            let inputDetails: { otp?: string; password?: string; username?: string };
+            if (otpURL) {
+                const otp = (await getOTPs()).find(
+                    (item) => item.entryID === entryID && item.sourceID === sourceID && item.otpURL === otpURL
+                );
+                if (!otp) {
+                    throw new Error("The OTP does not belong to this entry");
+                }
+                inputDetails = { otp: otpURIToDigits(otp.otpURL) };
+            } else {
+                inputDetails = {
+                    password: entry.properties.password ?? undefined,
+                    username: entry.properties.username ?? undefined
+                };
+            }
+            log(`fill form from popup: ${entryID} (tab=${session.tabId})`);
+            const filled = await sendFrameMessage(session.tabId, session.formFrameId, {
+                formID: session.formID,
+                inputDetails,
+                type: TabEventType.FillForm
+            });
+            if (!filled?.handled) {
+                throw new Error("The form is no longer on the page");
+            }
+            await trackRecentUsage(sourceID, entryID);
+            await getPopupSessions().endSession({ frameId: session.popupFrameId, tabId: session.tabId });
+            await sendFrameMessage(session.tabId, 0, { type: TabEventType.ClosePopup });
+            sendResponse({});
+            break;
+        }
         default:
             throw new Layerr(`Unrecognised message type: ${(msg as any).type}`);
     }
 }
 
 export function initialise() {
-    getExtensionAPI().runtime.onMessage.addListener((request, sender, sendResponse) => {
+    const browser = getExtensionAPI();
+    // A popup session belongs to one page in one tab: drop it when the tab navigates or closes
+    browser.tabs.onRemoved.addListener((tabId) => {
+        getPopupSessions().endTab(tabId).catch(console.error);
+    });
+    browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
+        if (changeInfo.url) {
+            getPopupSessions().endTab(tabId).catch(console.error);
+        }
+    });
+    browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
+        if (sender.id !== browser.runtime.id) {
+            return;
+        }
         handleMessage(request, sender, sendResponse).catch((err) => {
             console.error(err);
             sendResponse({
