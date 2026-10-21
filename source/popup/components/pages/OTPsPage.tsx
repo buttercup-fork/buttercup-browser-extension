@@ -6,7 +6,7 @@ import { t } from "../../../shared/i18n/trans.js";
 import { useDesktopConnectionState, useEntriesForURL, useOTPs, useVaultSources } from "../../hooks/desktop.js";
 import { OTPItemList } from "../otps/OTPItemList.js";
 import { LaunchContext } from "../contexts/LaunchContext.js";
-import { sendOTPToTabForInput } from "../../services/tab.js";
+import { fillFromPopup } from "../../queries/desktop.js";
 import { PreparedOTP, usePreparedOTPs } from "../../hooks/otp.js";
 import { DesktopConnectionState, OTP } from "../../types.js";
 import { getToaster } from "../../../shared/services/notifications.js";
@@ -82,8 +82,10 @@ export function OTPsPage(props: OTPsPageProps) {
 }
 
 function OTPsPageList(props: OTPsPageProps) {
-    const { formID, source: popupSource, url } = useContext(LaunchContext);
-    const urlEntries = useEntriesForURL(url);
+    const { source: popupSource, url } = useContext(LaunchContext);
+    // The in-page dialog gets only the OTPs of entries that match the form's frame
+    const inPage = popupSource === "page";
+    const urlEntries = useEntriesForURL(inPage ? null : url);
     const sources = useVaultSources();
     const unlockedCount = useMemo(
         () => sources.reduce(
@@ -92,9 +94,9 @@ function OTPsPageList(props: OTPsPageProps) {
         ),
         [sources]
     );
-    const [otps, loadingOTPs] = useOTPs();
+    const [otps, loadingOTPs] = useOTPs(inPage);
     const preparedOTPs = usePreparedOTPs(otps);
-    const searchTerm = props.searchTerm.trim().toLowerCase();
+    const searchTerm = inPage ? "" : props.searchTerm.trim().toLowerCase();
     const { otps: filteredOTPs, siteCount } = useMemo(() => {
         const matching = searchTerm
             ? preparedOTPs.filter(otp =>
@@ -113,8 +115,15 @@ function OTPsPageList(props: OTPsPageProps) {
         };
     }, [preparedOTPs, searchTerm, urlEntries]);
     const handleOTPClick = useCallback((otp: OTP) => {
-        if (popupSource === "page" && formID) {
-            sendOTPToTabForInput(formID, otp);
+        if (popupSource === "page") {
+            fillFromPopup({ entryID: otp.entryID, otpURL: otp.otpURL, sourceID: otp.sourceID }).catch(err => {
+                console.error(err);
+                getToaster().show({
+                    intent: Intent.DANGER,
+                    message: localisedErrorMessage(err),
+                    timeout: 5000
+                });
+            });
         } else if (popupSource === "popup") {
             if (!otp.loginURL) {
                 getToaster().show({
@@ -178,11 +187,13 @@ export function OTPsPageControls(props: OTPsPageControlsProps) {
     const desktopState = useDesktopConnectionState();
     const searchInputRef = useRef<HTMLInputElement | null>(null);
     const connected = desktopState === DesktopConnectionState.Connected;
+    const { source: popupSource } = useContext(LaunchContext);
     useEffect(() => {
         if (connected && searchInputRef.current) {
             searchInputRef.current.focus();
         }
     }, [connected]);
+    if (popupSource === "page") return null;
     return (
         <>
             <Input

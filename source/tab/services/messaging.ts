@@ -1,33 +1,25 @@
 import { FORM } from "../state/form.js";
 import { fillFormDetails } from "./form.js";
 import { closeDialog } from "../ui/saveDialog.js";
+import { closePopup } from "../ui/popup.js";
 import { getExtensionAPI } from "../../shared/extension.js";
-import { FrameEvent, FrameEventType, TabEvent, TabEventType } from "../types.js";
-
-let __framesChannel: BroadcastChannel;
-
-export function broadcastFrameMessage(event: FrameEvent): void {
-    __framesChannel.postMessage(event);
-}
+import { FrameEventType, TabEvent, TabEventType } from "../types.js";
 
 export async function initialise() {
-    __framesChannel = new BroadcastChannel("frames:all");
-    __framesChannel.addEventListener("message", handleFramesBroadcast);
     const browser = getExtensionAPI();
     browser.runtime.onMessage.addListener(handleTabMessage);
 }
 
-function handleFramesBroadcast(event: MessageEvent<FrameEvent>) {
-    const { type } = event.data;
-    if (type === FrameEventType.FillForm) {
-        const { formID } = event.data;
-        if (formID && formID === FORM.currentFormID && FORM.currentLoginTarget) {
-            fillFormDetails(event.data);
-        }
+function handleTabMessage(
+    payload: unknown,
+    sender: chrome.runtime.MessageSender,
+    sendResponse: (response: { handled: boolean }) => void
+) {
+    // Only this extension's own background sends these; credentials for a fill arrive
+    // here and nowhere else (never through a message the page can see)
+    if (sender.id !== getExtensionAPI().runtime.id) {
+        return;
     }
-}
-
-function handleTabMessage(payload: unknown) {
     if (
         !payload ||
         typeof payload !== "object" ||
@@ -38,6 +30,22 @@ function handleTabMessage(payload: unknown) {
     const event = payload as TabEvent;
     if (event.type === TabEventType.CloseSaveDialog) {
         closeDialog();
+    } else if (event.type === TabEventType.ClosePopup) {
+        closePopup();
+        // The background waits for an answer (the browser reports "port closed" otherwise)
+        sendResponse({ handled: true });
+    } else if (event.type === TabEventType.FillForm) {
+        const { formID } = event;
+        if (formID && formID === FORM.currentFormID && FORM.currentLoginTarget) {
+            fillFormDetails({
+                formID,
+                inputDetails: event.inputDetails,
+                type: FrameEventType.FillForm
+            });
+            sendResponse({ handled: true });
+        } else {
+            sendResponse({ handled: false });
+        }
     }
 }
 

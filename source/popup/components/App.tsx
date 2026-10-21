@@ -13,22 +13,23 @@ import { LaunchContextProvider } from "./contexts/LaunchContext.js";
 import { useBodyThemeClass, useTheme } from "../../shared/hooks/theme.js";
 import { SaveDialogPage } from "./pages/SaveDialogPage.js";
 import { useCurrentTabURL } from "../hooks/tab.js";
+import { usePopupSession } from "../hooks/session.js";
 import { PopupPage } from "../types.js";
 
 const ROUTER = createHashRouter([
     {
         path: "/",
-        element: <ToolbarApp />
+        element: <ToolbarRoute />
     },
     {
         path: "/dialog",
         element: <InPageApp />,
+        // Nothing in the address says which page or form this dialog serves: that comes
+        // from the session the background binds to this frame
         loader: ({ request }) => {
             const url = new URL(request.url);
-            const pageURL = url.searchParams.get("page");
-            const formID = url.searchParams.get("form");
             const initialTab = url.searchParams.get("initial");
-            return { formID, url: pageURL, initialTab };
+            return { initialTab };
         }
     },
     {
@@ -55,16 +56,16 @@ export function App() {
 function InPageApp() {
     const [tab, setTab] = useSingleState(APP_STATE, "tab");
     useBodyClass("in-page");
-    const { formID = "", initialTab, url = null } = useLoaderData() as {
-        formID?: string;
-        initialTab: PopupPage,
-        url: string;
+    const { initialTab } = useLoaderData() as {
+        initialTab: PopupPage;
     };
+    const hasSession = usePopupSession();
     useEffect(() => {
         setTab(initialTab);
     }, [initialTab]);
+    if (!hasSession) return null;
     return (
-        <LaunchContextProvider source="page" formID={formID || null} url={url}>
+        <LaunchContextProvider source="page">
             <Navigator
                 activeTab={tab}
                 onChangeTab={setTab}
@@ -87,6 +88,16 @@ function SavePromptApp() {
             <SaveDialogPage />
         </LaunchContextProvider>
     );
+}
+
+/**
+ * The toolbar popup is only ever the top document of the browser's popup. A copy of
+ * this page in a frame (a web page can frame `popup.html`) renders nothing on this
+ * route: only the in-page dialog and the save prompt routes work in a frame.
+ */
+function ToolbarRoute() {
+    if (window.parent !== window) return null;
+    return <ToolbarApp />;
 }
 
 function ToolbarApp() {

@@ -100,6 +100,8 @@ function renderInternalStyle(input: HTMLInputElement, onClick: () => void, input
         paddingRight: `${buttonArea}px`
     });
     input.onclick = (event) => {
+        // Only a real click opens the dialog, never a click that page script made up
+        if (!event.isTrusted) return;
         if (event.offsetX >= input.offsetWidth - buttonArea) {
             event.preventDefault();
             event.stopPropagation();
@@ -170,6 +172,8 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
         }
     });
     button.onclick = (event) => {
+        // Only a real click opens the dialog, never a click that page script made up
+        if (!event.isTrusted) return;
         event.preventDefault();
         event.stopPropagation();
         // toggleInputDialog(input, DIALOG_TYPE_ENTRY_PICKER);

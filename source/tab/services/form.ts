@@ -4,7 +4,8 @@ import { FORM } from "../state/form.js";
 import { FRAME } from "../state/frame.js";
 import { closePopup, togglePopup } from "../ui/popup.js";
 import { waitAndAttachLaunchButtons } from "./formDetection.js";
-import { broadcastFrameMessage, listenForTabEvents, sendTabEvent } from "./messaging.js";
+import { listenForTabEvents, sendTabEvent } from "./messaging.js";
+import { registerPopupForm } from "./popupSession.js";
 import { findIframeForWindow } from "../library/frames.js";
 import { FrameEvent, FrameEventType, TabEventType } from "../types.js";
 
@@ -50,17 +51,27 @@ export function fillFormDetails(frameEvent: FrameEvent): void {
 
 export async function initialise() {
     // Watch for forms
-    await waitAndAttachLaunchButtons((input, loginTarget, inputType) => {
-        FORM.currentFormID = ulid();
+    await waitAndAttachLaunchButtons(async (input, loginTarget, inputType) => {
+        const formID = ulid();
+        FORM.currentFormID = formID;
         FORM.currentLoginTarget = loginTarget;
+        // Tell the background which form this is. It takes the tab, frame and URL
+        // from the browser, and decides from them which entries the dialog may offer
+        // and where a fill goes; the credentials never come back through the page.
+        try {
+            await registerPopupForm(formID);
+        } catch (err) {
+            console.error(err);
+            return;
+        }
         if (FRAME.isTop) {
-            FORM.targetFormID = FORM.currentFormID;
+            FORM.targetFormID = formID;
             togglePopup(getElementRectInDocument(input), inputType);
         } else {
             sendTabEvent(
                 {
                     type: TabEventType.OpenPopupDialog,
-                    formID: FORM.currentFormID,
+                    formID,
                     inputPosition: getElementRectInDocument(input),
                     inputType
                 },
@@ -68,30 +79,9 @@ export async function initialise() {
             );
         }
     });
-    // Listen for tab-specific events
+    // Listen for tab-specific events (they carry no credentials)
     listenForTabEvents((tabEvent) => {
-        if (tabEvent.type === TabEventType.InputDetails) {
-            // Detect where to send the chosen details
-            if (FORM.currentFormID && tabEvent.formID === FORM.currentFormID) {
-                // This tab+frame is expecting these credentials
-                fillFormDetails({
-                    formID: tabEvent.formID,
-                    inputDetails: tabEvent.inputDetails,
-                    inputType: tabEvent.inputType,
-                    type: FrameEventType.FillForm
-                });
-            } else if (!FORM.currentFormID || FORM.currentFormID !== tabEvent.formID) {
-                // Destination is another tab
-                broadcastFrameMessage({
-                    formID: tabEvent.formID,
-                    inputDetails: tabEvent.inputDetails,
-                    inputType: tabEvent.inputType,
-                    type: FrameEventType.FillForm
-                });
-            } else {
-                throw new Error("Unexpected details input state");
-            }
-        } else if (tabEvent.type === TabEventType.OpenPopupDialog) {
+        if (tabEvent.type === TabEventType.OpenPopupDialog) {
             if (!tabEvent.sourceURL) {
                 console.error("No source URL provided");
                 return;

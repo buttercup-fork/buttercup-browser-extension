@@ -2,11 +2,9 @@ import ExpiryMap from "expiry-map";
 import { searchEntriesByTerm } from "./desktop/actions.js";
 import { domainsReferToSameParent, extractDomain } from "../../shared/library/domain.js";
 import { UsedCredentials } from "../types.js";
+import { SavedLoginItem, TabRule, readSavedLogin, stopSavePrompt } from "../library/savedLogins.js";
 
-interface LoginMemoryItem {
-    credentials: UsedCredentials;
-    tabID: number;
-}
+type LoginMemoryItem = SavedLoginItem;
 
 const LOGIN_MAX_AGE = 15 * 60 * 1000; // 15 min
 
@@ -56,9 +54,8 @@ export function getAllCredentials(): Array<UsedCredentials> {
     return credentials;
 }
 
-export function getCredentialsForID(id: string): UsedCredentials | null {
-    const memory = getLoginMemory();
-    return memory.has(id) ? (memory.get(id) as LoginMemoryItem).credentials : null;
+export function getCredentialsForID(id: string, mayRead: TabRule = () => true): UsedCredentials | null {
+    return readSavedLogin(getLoginMemory(), id, mayRead);
 }
 
 export function getLastCredentials(tabID: number): UsedCredentials | null {
@@ -75,28 +72,8 @@ function getLoginMemory(): ExpiryMap<string, LoginMemoryItem> {
     return __loginMemory;
 }
 
-export function stopPromptForID(id: string): void {
-    const memory = getLoginMemory();
-    if (memory.has(id)) {
-        const existing = memory.get(id) as LoginMemoryItem;
-        memory.set(id, {
-            ...existing,
-            credentials: {
-                ...existing.credentials,
-                promptSave: false
-            }
-        });
-    }
-    const last = memory.has("last") ? memory.get("last") : null;
-    if (last?.credentials.id === id) {
-        memory.set("last", {
-            ...last,
-            credentials: {
-                ...last.credentials,
-                promptSave: false
-            }
-        });
-    }
+export function stopPromptForID(id: string, mayWrite: TabRule = () => true): void {
+    stopSavePrompt(getLoginMemory(), id, mayWrite);
 }
 
 export function updateUsedCredentials(credentials: UsedCredentials, tabID: number): void {

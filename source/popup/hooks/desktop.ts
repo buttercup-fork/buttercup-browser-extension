@@ -8,6 +8,8 @@ import { getToaster } from "../../shared/services/notifications.js";
 import {
     getDesktopConnectionAvailable,
     getOTPs,
+    getPopupEntries,
+    getPopupOTPs,
     getRecentEntries,
     getVaultSources,
     searchEntriesByTerm,
@@ -71,8 +73,9 @@ export function useEntriesForURL(url: string | null): Array<SearchResult> {
  * Use all available OTP items
  * @returns A tuple: First the list of OTPs, second a loading state
  */
-export function useOTPs(): [Array<OTP>, boolean] {
-    const getItems = useCallback(getOTPs, []);
+export function useOTPs(forPageDialog: boolean = false): [Array<OTP>, boolean] {
+    // The in-page dialog only gets the OTPs of entries that match its form's frame
+    const getItems = useCallback(forPageDialog ? getPopupOTPs : getOTPs, [forPageDialog]);
     const { value: rawOTPs, loading, error } = useAsyncWithTimer(getItems, OTPS_UPDATE_DELAY, [getItems]);
     const [otps, setOTPs] = useState<Array<OTP>>([]);
     useEffect(() => {
@@ -108,8 +111,27 @@ export function useOTPs(): [Array<OTP>, boolean] {
     return [otps, loading];
 }
 
-export function useRecentEntries(): Array<SearchResult> {
-    const performSearch = useCallback(getRecentEntries, []);
+/**
+ * The entries the in-page dialog may offer: the ones that match the URL of the frame
+ * that holds the form, decided by the background from the dialog's session
+ */
+export function usePopupEntries(enabled: boolean): Array<SearchResult> {
+    const performSearch = useCallback(async () => (enabled ? getPopupEntries() : []), [enabled]);
+    const { value, error } = useAsync(performSearch, [performSearch]);
+    useEffect(() => {
+        if (!error) return;
+        console.error(error);
+        getToaster().show({
+            intent: Intent.DANGER,
+            message: t("error.desktop.search-failed", { message: localisedErrorMessage(error) }),
+            timeout: 5000
+        });
+    }, [error]);
+    return value === null ? [] : value;
+}
+
+export function useRecentEntries(enabled: boolean = true): Array<SearchResult> {
+    const performSearch = useCallback(async () => (enabled ? getRecentEntries() : []), [enabled]);
     const { value, error } = useAsync(performSearch, [performSearch]);
     useEffect(() => {
         if (!error) return;
