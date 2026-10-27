@@ -2,6 +2,7 @@ import { EntryID, SearchResult, VaultSourceID } from "buttercup";
 import { Layerr } from "layerr";
 import { sendBackgroundMessage } from "../../shared/services/messaging.js";
 import { BackgroundMessageType, OTP, VaultSourceDescription } from "../types.js";
+import { occlusionAllowsFill } from "../library/occlusion.js";
 
 export async function clearDesktopConnectionAuth(): Promise<void> {
     const resp = await sendBackgroundMessage({
@@ -93,6 +94,10 @@ export async function fillFromPopup(args: {
     otpURL?: string;
     sourceID: VaultSourceID;
 }): Promise<void> {
+    if (!occlusionAllowsFill()) {
+        // The browser says the page hid or covered this dialog just now (B-597)
+        throw new Layerr("The dialog was hidden or covered on the page, so nothing was filled");
+    }
     const resp = await sendBackgroundMessage({
         entryID: args.entryID,
         otpURL: args.otpURL,

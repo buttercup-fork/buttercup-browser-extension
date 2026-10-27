@@ -8,7 +8,7 @@ export function sendFrameMessage(
     tabID: number,
     frameId: number,
     payload: TabEvent
-): Promise<{ handled: boolean } | undefined> {
+): Promise<{ handled: boolean; reason?: string | null } | undefined> {
     // The callback style of the `chrome` namespace works in Chromium and in Firefox
     return new Promise((resolve, reject) => {
         chrome.tabs.sendMessage(tabID, payload, { frameId }, (response) => {

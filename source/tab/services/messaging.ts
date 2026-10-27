@@ -1,7 +1,7 @@
 import { FORM } from "../state/form.js";
 import { fillFormDetails } from "./form.js";
 import { closeDialog } from "../ui/saveDialog.js";
-import { closePopup } from "../ui/popup.js";
+import { closePopup, popupVisibleForFill } from "../ui/popup.js";
 import { getExtensionAPI } from "../../shared/extension.js";
 import { FrameEventType, TabEvent, TabEventType } from "../types.js";
 
@@ -13,7 +13,7 @@ export async function initialise() {
 function handleTabMessage(
     payload: unknown,
     sender: chrome.runtime.MessageSender,
-    sendResponse: (response: { handled: boolean }) => void
+    sendResponse: (response: { handled: boolean; reason?: string | null }) => void
 ) {
     // Only this extension's own background sends these; credentials for a fill arrive
     // here and nowhere else (never through a message the page can see)
@@ -30,6 +30,10 @@ function handleTabMessage(
     const event = payload as TabEvent;
     if (event.type === TabEventType.CloseSaveDialog) {
         closeDialog();
+    } else if (event.type === TabEventType.CheckPopupVisible) {
+        // Asked by the background before every fill from the in-page dialog (B-597)
+        const { reason, visible } = popupVisibleForFill();
+        sendResponse({ handled: visible, reason });
     } else if (event.type === TabEventType.ClosePopup) {
         closePopup();
         // The background waits for an answer (the browser reports "port closed" otherwise)

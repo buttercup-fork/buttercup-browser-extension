@@ -577,6 +577,17 @@ async function handleMessage(
                     username: entry.properties.username ?? undefined
                 };
             }
+            // The dialog lives in the tab's top frame: fill only if it has been fully visible
+            // there for a while, so a page cannot steer a click onto a hidden dialog (B-597)
+            const visibility = await sendFrameMessage(session.tabId, 0, { type: TabEventType.CheckPopupVisible }).catch(
+                () => undefined
+            );
+            if (!visibility?.handled) {
+                log(`fill refused, dialog not visible: ${visibility?.reason ?? "no answer"} (tab=${session.tabId})`);
+                await getPopupSessions().endSession({ frameId: session.popupFrameId, tabId: session.tabId });
+                await sendFrameMessage(session.tabId, 0, { type: TabEventType.ClosePopup }).catch(() => undefined);
+                throw new Error("The dialog was hidden or covered on the page, so nothing was filled");
+            }
             log(`fill form from popup: ${entryID} (tab=${session.tabId})`);
             const filled = await sendFrameMessage(session.tabId, session.formFrameId, {
                 formID: session.formID,
