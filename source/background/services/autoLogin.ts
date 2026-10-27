@@ -1,24 +1,22 @@
 import { SearchResult } from "buttercup";
 import ExpiryMap from "expiry-map";
+import { autoLoginKey, takeAutoLogin } from "../library/autoLoginTarget.js";
+import type { AutoLoginRegistration } from "../library/autoLoginTarget.js";
 
-interface RegisteredItem {
-    entry: SearchResult;
-    tabID: number;
-}
+type RegisteredItem = AutoLoginRegistration<SearchResult>;
 
 const REGISTER_MAX_AGE = 30 * 1000; // 30 seconds
 
 let __register: ExpiryMap<string, RegisteredItem> | null = null;
 
-export function getAutoLoginForTab(tabID: number): SearchResult | null {
-    const register = getRegister();
-    const key = `tab-${tabID}`;
-    if (register.has(key)) {
-        const item = (register.get(key) as RegisteredItem).entry;
-        register.delete(key);
-        return item;
-    }
-    return null;
+/**
+ * The auto-login entry for a tab, once, and only for a frame on the opened
+ * page's site (B-599; see takeAutoLogin).
+ * @param tabID The requesting frame's tab
+ * @param frameURL The requesting frame's URL as reported by the browser
+ */
+export function getAutoLoginForTab(tabID: number, frameURL: string | null | undefined): SearchResult | null {
+    return takeAutoLogin(getRegister(), tabID, frameURL);
 }
 
 function getRegister(): ExpiryMap<string, RegisteredItem> {
@@ -28,7 +26,7 @@ function getRegister(): ExpiryMap<string, RegisteredItem> {
     return __register;
 }
 
-export function registerAutoLogin(entry: SearchResult, tabID: number): void {
+export function registerAutoLogin(entry: SearchResult, tabID: number, openedURL: string): void {
     const register = getRegister();
-    register.set(`tab-${tabID}`, { entry, tabID });
+    register.set(autoLoginKey(tabID), { entry, openedURL, tabID });
 }

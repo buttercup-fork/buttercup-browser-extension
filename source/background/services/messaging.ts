@@ -49,6 +49,7 @@ import { sendFrameMessage, sendTabsMessage } from "./tabs.js";
 import { getPopupSessions } from "./popupSessions.js";
 import { isAllowedForFramedExtensionPage, mayReadSavedLogin } from "../library/framedPages.js";
 import { otpURIToDigits } from "../../shared/library/otp.js";
+import { formatURL } from "../../shared/library/url.js";
 
 interface SenderFrame {
     documentId?: string;
@@ -231,7 +232,8 @@ async function handleMessage(
                 sendResponse({ autoLogin: null });
                 break;
             }
-            const entry = getAutoLoginForTab(tabID);
+            // The browser reports the asking frame's URL; only a frame on the opened page's site gets the entry (B-599)
+            const entry = getAutoLoginForTab(tabID, sender.url);
             sendResponse({ autoLogin: entry });
             break;
         }
@@ -359,7 +361,7 @@ async function handleMessage(
             log(`open entry page by url: ${entry.id} (${url})`);
             const tabID = await openEntryPageInNewTab(entry, url);
             if (autoLogin) {
-                registerAutoLogin(entry, tabID);
+                registerAutoLogin(entry, tabID, formatURL(url));
             }
             sendResponse({ opened: true });
             break;
