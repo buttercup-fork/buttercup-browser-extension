@@ -53,7 +53,7 @@ test("a token is single use: a second redeem, even from the same frame, is refus
     assert.equal(await env.sessions.redeemToken({ token, tabId: 7, frameId: 9 }), null);
 });
 
-test("a copied token redeemed from a page-created popup frame is refused", async () => {
+test("accepted race (C-019): a page-created frame that redeems a copied token first wins, and the genuine popup then gets nothing", async () => {
     const env = create();
     await env.sessions.registerForm(FORM);
     const token = await env.sessions.claimToken({ tabId: 7, frameId: 0, formID: "form-1" });
