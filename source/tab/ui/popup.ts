@@ -6,9 +6,11 @@ import { onElementDismount } from "../library/dismount.js";
 import { claimPopupToken, endPopupSession } from "../services/popupSession.js";
 import { FORM } from "../state/form.js";
 import { ElementRect, InputType, PopupPage } from "../types.js";
+import { VisibilityGuard, raiseToTopLayer, watchDialogVisibility } from "../library/visibilityGuard.js";
 
 interface LastPopup {
     cleanup: () => void;
+    guard: VisibilityGuard;
     host: HTMLElement;
     inputRect: ElementRect;
     popup: HTMLElement;
@@ -61,7 +63,23 @@ function buildNewPopup(inputRect: ElementRect, forInputType: InputType) {
     );
     // The container sits in a closed shadow root so that page scripts cannot reach the
     // iframe through the DOM (this is extra cover: the token never depends on it)
-    const host = el("div", { style: { ...CLEAR_STYLES, border: "0px", height: "0px" } });
+    // The host goes into the browser's top layer (B-597) when the Popover API is there:
+    // these styles undo the browser's own popover styles so the box keeps its page
+    // coordinates (in the top layer the host is placed against the whole document)
+    const host = el("div", {
+        style: {
+            ...CLEAR_STYLES,
+            background: "transparent",
+            border: "0px",
+            height: "0px",
+            inset: "auto",
+            left: "0px",
+            overflow: "visible",
+            position: "absolute",
+            top: "0px",
+            width: "0px"
+        }
+    });
     const shadowRoot = host.attachShadow({ mode: "closed" });
     shadowRoot.appendChild(container);
     // Hand-over: when the dialog says it has loaded, give it a one-time token in a
@@ -88,16 +106,22 @@ function buildNewPopup(inputRect: ElementRect, forInputType: InputType) {
     };
     window.addEventListener("message", handleFrameMessage);
     mount(document.body, host);
+    // Above every ordinary page element, so no see-through decoy can lie over it, and
+    // watched while open: the background asks before every fill (B-597)
+    raiseToTopLayer(host);
+    const guard = watchDialogVisibility(host, container, { height: POPUP_HEIGHT, width: POPUP_WIDTH });
     // If the page takes the dialog out of the DOM, end its session as well
     onElementDismount(host, closePopup);
     const removeBodyResizeListener = onBodyResize(() => updatePopupPosition((__popup as LastPopup).inputRect));
     document.body.addEventListener("click", closePopup, false);
     __popup = {
         cleanup: () => {
+            guard.stop();
             window.removeEventListener("message", handleFrameMessage);
             removeBodyResizeListener();
             document.body.removeEventListener("click", closePopup, false);
         },
+        guard,
         host,
         inputRect,
         popup: container
@@ -117,6 +141,16 @@ export function closePopup() {
     FORM.targetFormID = null;
     // The dialog's session ends with the dialog, not only when something was filled
     endPopupSession().catch((err) => console.error(err));
+}
+
+/**
+ * Whether the in-page dialog is open and has been fully visible for long enough
+ * for a fill to go ahead (B-597). The reason is for the log only.
+ */
+export function popupVisibleForFill(): { reason: string | null; visible: boolean } {
+    if (!__popup) return { reason: "no-dialog", visible: false };
+    const visible = __popup.guard.isStable();
+    return { reason: visible ? null : __popup.guard.lastReason(), visible };
 }
 
 export function togglePopup(inputRect: ElementRect, forInputType: InputType) {

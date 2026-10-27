@@ -170,6 +170,7 @@ export interface TabEvent {
 }
 
 export enum TabEventType {
+    CheckPopupVisible = "checkPopupVisible",
     ClosePopup = "closePopup",
     CloseSaveDialog = "closeSaveDialog",
     FillForm = "fillForm",

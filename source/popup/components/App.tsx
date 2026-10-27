@@ -1,9 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-    createHashRouter,
-    RouterProvider,
-    useLoaderData
-} from "react-router-dom";
+import { createHashRouter, RouterProvider, useLoaderData } from "react-router-dom";
 import { useSingleState } from "react-obstate";
 import { Navigator } from "./navigation/Navigator.js";
 import { APP_STATE } from "../state/app.js";
@@ -15,6 +11,7 @@ import { SaveDialogPage } from "./pages/SaveDialogPage.js";
 import { useCurrentTabURL } from "../hooks/tab.js";
 import { usePopupSession } from "../hooks/session.js";
 import { PopupPage } from "../types.js";
+import { startOcclusionWatch } from "../library/occlusion.js";
 
 const ROUTER = createHashRouter([
     {
@@ -27,6 +24,8 @@ const ROUTER = createHashRouter([
         // Nothing in the address says which page or form this dialog serves: that comes
         // from the session the background binds to this frame
         loader: ({ request }) => {
+            // Chromium can tell this frame whether the page hides or covers it (B-597)
+            startOcclusionWatch();
             const url = new URL(request.url);
             const initialTab = url.searchParams.get("initial");
             return { initialTab };
@@ -66,14 +65,7 @@ function InPageApp() {
     if (!hasSession) return null;
     return (
         <LaunchContextProvider source="page">
-            <Navigator
-                activeTab={tab}
-                onChangeTab={setTab}
-                tabs={[
-                    PopupPage.Entries,
-                    PopupPage.OTPs
-                ]}
-            />
+            <Navigator activeTab={tab} onChangeTab={setTab} tabs={[PopupPage.Entries, PopupPage.OTPs]} />
         </LaunchContextProvider>
     );
 }
@@ -115,13 +107,7 @@ function ToolbarApp() {
             <Navigator
                 activeTab={tab}
                 onChangeTab={setTab}
-                tabs={[
-                    PopupPage.About,
-                    PopupPage.Entries,
-                    PopupPage.OTPs,
-                    PopupPage.Vaults,
-                    PopupPage.Settings
-                ]}
+                tabs={[PopupPage.About, PopupPage.Entries, PopupPage.OTPs, PopupPage.Vaults, PopupPage.Settings]}
             />
         </LaunchContextProvider>
     );
