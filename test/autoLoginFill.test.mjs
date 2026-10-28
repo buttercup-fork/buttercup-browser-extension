@@ -14,6 +14,8 @@ function typingTarget() {
     const target = {
         fields,
         atSubmit: null,
+        // Locust's check (B-656): the form posts to the page's own origin
+        hasCrossOriginAction: false,
         fillUsername: typeInto("username"),
         fillPassword: typeInto("password"),
         fillOTP: typeInto("otp"),
@@ -53,4 +55,45 @@ test("positive control: the earlier call pattern (fills not awaited) submits one
     assert.deepEqual(target.atSubmit, { username: "a", password: "S", otp: "" });
     await Promise.all(pending);
     assert.equal(target.fields.password, "S3cret-pw!");
+});
+
+// B-660: never fill or submit a form that could send the credentials to another origin
+
+test("fillAndSubmit: a form whose action is on another origin is neither filled nor submitted (B-660)", async () => {
+    const target = typingTarget();
+    target.hasCrossOriginAction = true;
+    const submitted = await fillAndSubmit(target, { username: "alice", password: "S3cret-pw!", otp: "123456" });
+    assert.deepEqual(target.fields, { username: "", password: "", otp: "" });
+    assert.equal(target.atSubmit, null);
+    assert.equal(submitted, false);
+});
+
+test("fillAndSubmit: fails closed when Locust gives no answer (a Locust without the check) (B-660)", async () => {
+    const target = typingTarget();
+    delete target.hasCrossOriginAction;
+    const submitted = await fillAndSubmit(target, { username: "alice", password: "S3cret-pw!" });
+    assert.deepEqual(target.fields, { username: "", password: "", otp: "" });
+    assert.equal(target.atSubmit, null);
+    assert.equal(submitted, false);
+});
+
+test("fillAndSubmit: not submitted when the page moves the action to another origin while typing (B-660)", async () => {
+    const target = typingTarget();
+    // The page changes the form's action once the first character of the password is in
+    const fillPassword = target.fillPassword;
+    target.fillPassword = async (text) => {
+        const typing = fillPassword(text);
+        target.hasCrossOriginAction = true;
+        await typing;
+    };
+    const submitted = await fillAndSubmit(target, { username: "alice", password: "S3cret-pw!" });
+    assert.equal(target.atSubmit, null);
+    assert.equal(submitted, false);
+});
+
+test("fillAndSubmit: reports a submit on the same origin (positive control for B-660)", async () => {
+    const target = typingTarget();
+    const submitted = await fillAndSubmit(target, { username: "alice", password: "S3cret-pw!" });
+    assert.equal(submitted, true);
+    assert.deepEqual(target.atSubmit, { username: "alice", password: "S3cret-pw!", otp: "" });
 });
