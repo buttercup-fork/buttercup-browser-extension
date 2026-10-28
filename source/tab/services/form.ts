@@ -6,7 +6,6 @@ import { closePopup, togglePopup } from "../ui/popup.js";
 import { waitAndAttachLaunchButtons } from "./formDetection.js";
 import { listenForTabEvents, sendTabEvent } from "./messaging.js";
 import { registerPopupForm } from "./popupSession.js";
-import { findIframeForWindow } from "../library/frames.js";
 import { FrameEvent, FrameEventType, TabEventType } from "../types.js";
 
 // Some sites (notably Microsoft/Okta-style multi-step SSO forms) gate their
@@ -80,12 +79,9 @@ export async function initialise() {
         }
     });
     // Listen for tab-specific events (they carry no credentials)
-    listenForTabEvents((tabEvent) => {
+    // The frame is the iframe element whose window sent the message (B-600)
+    listenForTabEvents((tabEvent, frame) => {
         if (tabEvent.type === TabEventType.OpenPopupDialog) {
-            if (!tabEvent.sourceURL) {
-                console.error("No source URL provided");
-                return;
-            }
             if (!tabEvent.inputPosition) {
                 console.error("No input position provided");
                 return;
@@ -95,11 +91,6 @@ export async function initialise() {
                 return;
             }
             // Re-calculate based upon the iframe the message came from
-            const frame = findIframeForWindow(tabEvent.sourceURL);
-            if (!frame) {
-                console.error("Failed presening Buttercup popup: Could not trace iframe nesting");
-                return;
-            }
             const newPosition = recalculateRectForIframe(tabEvent.inputPosition, frame);
             // Show if top, or pass on to the next frame above
             if (FRAME.isTop) {
