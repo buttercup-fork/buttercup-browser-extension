@@ -164,8 +164,6 @@ export interface TabEvent {
     };
     inputPosition?: ElementRect;
     inputType?: InputType;
-    source?: MessageEventSource;
-    sourceURL?: string;
     type: TabEventType;
 }
 

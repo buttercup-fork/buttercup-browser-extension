@@ -3,6 +3,7 @@ import { fillFormDetails } from "./form.js";
 import { closeDialog } from "../ui/saveDialog.js";
 import { closePopup, popupVisibleForFill } from "../ui/popup.js";
 import { getExtensionAPI } from "../../shared/extension.js";
+import { findSenderFrame } from "../library/frames.js";
 import { FrameEventType, TabEvent, TabEventType } from "../types.js";
 
 export async function initialise() {
@@ -53,25 +54,23 @@ function handleTabMessage(
     }
 }
 
-export function listenForTabEvents(callback: (event: TabEvent) => void) {
+/**
+ * Window messages from the content script of a child frame (they carry no credentials).
+ * Only a real message from one of this document's own same-origin iframes is passed on,
+ * with that iframe (B-600): the page, an opener or any other window cannot send one.
+ */
+export function listenForTabEvents(callback: (event: TabEvent, frame: HTMLIFrameElement) => void) {
     window.addEventListener("message", (event: MessageEvent<any>) => {
-        if (event.data?.type && Object.values(TabEventType).includes(event.data?.type)) {
-            callback({
-                ...(event.data as TabEvent),
-                source: event.source ?? undefined
-            });
+        if (!event.data?.type || !Object.values(TabEventType).includes(event.data.type)) {
+            return;
         }
+        const frame = findSenderFrame(event, window.location.origin, document.getElementsByTagName("iframe"));
+        if (!frame) return;
+        callback(event.data as TabEvent, frame);
     });
 }
 
-export function sendTabEvent(event: TabEvent, destination: MessageEventSource): void {
-    const payload: TabEvent = {
-        ...event,
-        sourceURL: `${window.location.href}`
-    };
-    if (destination instanceof Window) {
-        destination.postMessage(payload, "*");
-    } else {
-        destination.postMessage(payload);
-    }
+// Only to a parent on this frame's own origin ("/"), the only kind that accepts it (B-600)
+export function sendTabEvent(event: TabEvent, destination: Window): void {
+    destination.postMessage(event, "/");
 }
