@@ -608,7 +608,15 @@ async function handleMessage(
     }
 }
 
+let __listening = false;
+
 export function initialise() {
+    // Once per background page or service worker. A settings reset runs the
+    // initialisation again (resetInitialisation), and before B-627 that added
+    // a second set of listeners: every message was then handled twice, which
+    // the single-use popup tokens (B-596) do not tolerate
+    if (__listening) return;
+    __listening = true;
     const browser = getExtensionAPI();
     // A popup session belongs to one page in one tab: drop it when the tab navigates or closes
     browser.tabs.onRemoved.addListener((tabId) => {

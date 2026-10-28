@@ -1,13 +1,11 @@
 import { extractDomain } from "../../shared/library/domain.js";
+import { domainIsDisabled } from "./disabledDomains.js";
 
 export function currentDomainDisabled(
     disabledDomains: Array<string>,
     currentDomain: string = getCurrentDomain()
 ): boolean {
-    return disabledDomains.some((disabledDomain) => {
-        const idx = currentDomain.indexOf(disabledDomain);
-        return idx === currentDomain.length - disabledDomain.length;
-    });
+    return domainIsDisabled(disabledDomains, currentDomain);
 }
 
 export function getCurrentDomain(): string {
