@@ -3,6 +3,7 @@ import { isWithinKnownEditor, itemIsIgnored } from "../library/disable.js";
 import { CLEAR_STYLES, findBestZIndexInContainer } from "../library/styles.js";
 import { onElementDismount } from "../library/dismount.js";
 import { onBodyWidthResize } from "../library/resize.js";
+import { launchButtonLeft } from "../library/launchPosition.js";
 import { getExtensionURL } from "../../shared/library/extension.js";
 import BUTTON_BACKGROUND_IMAGE_RES from "../../../resources/content-button-background.png";
 import INPUT_BACKGROUND_IMAGE_RES from "../../../resources/buttercup-simple-150.png";
@@ -136,11 +137,17 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
     const inputLeftPadding = parseInt(paddingLeft, 10) || 0;
     const inputRightPadding = parseInt(paddingRight, 10) || 0;
     const buttonWidth = 0.8 * height;
-    const calculateLeft = () =>
-        input.offsetLeft +
-        width +
-        (boxSizing === "border-box" ? 0 - buttonWidth : inputLeftPadding - inputRightPadding);
-    let left = calculateLeft();
+    const calculateLeft = (inputWidth: number, addedPadding: number) =>
+        launchButtonLeft({
+            addedPadding,
+            boxSizing,
+            buttonWidth,
+            offsetLeft: input.offsetLeft,
+            paddingLeft: inputLeftPadding,
+            paddingRight: inputRightPadding,
+            width: inputWidth
+        });
+    let left = calculateLeft(width, 0);
     let top = input.offsetTop;
     const buttonZ = findBestZIndexInContainer(input.offsetParent as HTMLElement);
     // Input padding
@@ -192,7 +199,13 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
                 // input is visible again will restore its correct position.
                 return;
             }
-            left = calculateLeft();
+            // Measure the width again: the input may have attached while
+            // narrow and widened since (B-721). Our padding is on by now.
+            const currentWidth = input.getBoundingClientRect().width;
+            if (currentWidth <= 0) {
+                return;
+            }
+            left = calculateLeft(currentWidth, buttonWidth);
             top = input.offsetTop;
             setStyle(button, {
                 top: `${top}px`,
