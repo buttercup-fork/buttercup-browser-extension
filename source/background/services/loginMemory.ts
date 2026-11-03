@@ -1,6 +1,6 @@
 import ExpiryMap from "expiry-map";
 import { searchEntriesByTerm } from "./desktop/actions.js";
-import { domainsReferToSameParent, extractDomain } from "../../shared/library/domain.js";
+import { savedLoginIsStored } from "../../shared/library/domain.js";
 import { UsedCredentials } from "../types.js";
 import { SavedLoginItem, TabRule, readSavedLogin, stopSavePrompt } from "../library/savedLogins.js";
 
@@ -25,23 +25,11 @@ export function clearCredentials(id: string): void {
 
 export async function credentialsAlreadyStored(credentials: UsedCredentials): Promise<boolean> {
     const results = await searchEntriesByTerm(credentials.username);
-    const usedDomain = extractDomain(credentials.url);
-    return results.some((result) => {
-        // Check username
-        if (credentials.username !== result.properties.username) return false;
-        // Skip if search result has no URLs
-        if (result.urls.length <= 0) return false;
-        // Check if any of the domains match this one
-        const resultDomains = result.urls.map((url) => extractDomain(url));
-        if (!resultDomains.some((resDomain) => domainsReferToSameParent(resDomain, usedDomain))) {
-            // No matches
-            return false;
-        }
-        // Check if props match
-        return (
-            result.properties.username === credentials.username && result.properties.password === credentials.password
-        );
-    });
+    // Match on username + parent domain only. The password is not compared here: if it were,
+    // a page could plant a guess and read whether the save prompt appears, turning this into a
+    // vault-password oracle (B-739). A genuinely changed password is updated from the toolbar
+    // or the desktop, not the automatic in-page prompt.
+    return results.some((result) => savedLoginIsStored(result, credentials));
 }
 
 export function getAllCredentials(): Array<UsedCredentials> {

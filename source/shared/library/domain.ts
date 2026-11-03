@@ -1,5 +1,7 @@
-import { EntryURLType, PropertyKeyValueObject, getEntryURLs } from "buttercup";
-import { ParseResultListed, ParseResultType, parseDomain } from "parse-domain";
+import { EntryURLType, getEntryURLs } from "buttercup";
+import type { PropertyKeyValueObject } from "buttercup";
+import { ParseResultType, parseDomain } from "parse-domain";
+import type { ParseResultListed } from "parse-domain";
 
 export function domainsReferToSameParent(domain1: string, domain2: string): boolean {
     if (domain1 === domain2) return true;
@@ -7,10 +9,30 @@ export function domainsReferToSameParent(domain1: string, domain2: string): bool
     const res2 = parseDomain(domain2);
     if (res1.type !== res2.type) return false;
     if (res1.type !== ParseResultType.Listed) return false;
-    const r1 = (res1 as ParseResultListed).icann;
-    const r2 = (res2 as ParseResultListed).icann;
+    // Use the full parse result (the private section of the public suffix included), not
+    // `.icann`, so sites that only share a hosting suffix (e.g. *.github.io, *.netlify.app)
+    // are NOT treated as the same parent. Subdomains of a real registrable domain still are.
+    // (B-739: closes the cross-site reach of the save-prompt check.)
+    const r1 = res1 as ParseResultListed;
+    const r2 = res2 as ParseResultListed;
     if (r1.topLevelDomains.join(".") !== r2.topLevelDomains.join(".")) return false;
     return r1.domain === r2.domain;
+}
+
+/**
+ * Whether a vault search result is the same saved login as a just-entered one: same username
+ * and a URL under the same parent domain. The password is deliberately NOT compared, so the
+ * save prompt's appearance cannot be used by a page to test a guessed vault password (B-739).
+ */
+export function savedLoginIsStored(
+    result: { properties: { username?: string }; urls: Array<string> },
+    credentials: { username: string; url: string }
+): boolean {
+    if (credentials.username !== result.properties.username) return false;
+    if (result.urls.length <= 0) return false;
+    const usedDomain = extractDomain(credentials.url);
+    const resultDomains = result.urls.map((url) => extractDomain(url));
+    return resultDomains.some((resDomain) => domainsReferToSameParent(resDomain, usedDomain));
 }
 
 export function extractDomain(str: string): string {
