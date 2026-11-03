@@ -2,7 +2,7 @@ import ExpiryMap from "expiry-map";
 import { searchEntriesByTerm } from "./desktop/actions.js";
 import { domainsReferToSameParent, extractDomain } from "../../shared/library/domain.js";
 import { UsedCredentials } from "../types.js";
-import { SavedLoginItem, TabRule, readSavedLogin, stopSavePrompt } from "../library/savedLogins.js";
+import { SavedLoginItem, CaptureRule, readSavedLogin, stopSavePrompt } from "../library/savedLogins.js";
 
 type LoginMemoryItem = SavedLoginItem;
 
@@ -54,15 +54,15 @@ export function getAllCredentials(): Array<UsedCredentials> {
     return credentials;
 }
 
-export function getCredentialsForID(id: string, mayRead: TabRule = () => true): UsedCredentials | null {
+export function getCredentialsForID(id: string, mayRead: CaptureRule = () => true): UsedCredentials | null {
     return readSavedLogin(getLoginMemory(), id, mayRead);
 }
 
-export function getLastCredentials(tabID: number): UsedCredentials | null {
+export function getLastCredentials(mayRead: CaptureRule = () => true): UsedCredentials | null {
     const memory = getLoginMemory();
     const last = memory.has("last") ? memory.get("last") : null;
     if (!last) return null;
-    return last.tabID === tabID ? last.credentials : null;
+    return mayRead(last) ? last.credentials : null;
 }
 
 function getLoginMemory(): ExpiryMap<string, LoginMemoryItem> {
@@ -72,15 +72,16 @@ function getLoginMemory(): ExpiryMap<string, LoginMemoryItem> {
     return __loginMemory;
 }
 
-export function stopPromptForID(id: string, mayWrite: TabRule = () => true): void {
+export function stopPromptForID(id: string, mayWrite: CaptureRule = () => true): void {
     stopSavePrompt(getLoginMemory(), id, mayWrite);
 }
 
-export function updateUsedCredentials(credentials: UsedCredentials, tabID: number): void {
+export function updateUsedCredentials(credentials: UsedCredentials, tabID: number, origin: string | null): void {
     const memory = getLoginMemory();
     const payload: LoginMemoryItem = {
         credentials,
-        tabID
+        tabID,
+        origin
     };
     memory.set(credentials.id, payload);
     memory.set("last", payload);

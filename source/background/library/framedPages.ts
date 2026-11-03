@@ -36,11 +36,19 @@ export function isAllowedForFramedExtensionPage(type: unknown): boolean {
  * and the extension's own tabs (`full.html`) are meant to see every capture.
  */
 export function mayReadSavedLogin(
-    capturedInTabID: number,
-    sender: { tabID: number | null; isExtensionTab: boolean }
+    captured: { tabID: number; origin: string | null },
+    sender: { tabID: number | null; isExtensionContext: boolean; origin: string | null }
 ): boolean {
-    if (sender.tabID === null || sender.isExtensionTab) {
+    // The toolbar popup (no tab), the extension's own tabs and its framed pages (the in-page
+    // dialog, which the page cannot script across the extension origin) see every capture.
+    if (sender.tabID === null || sender.isExtensionContext) {
         return true;
     }
-    return capturedInTabID === sender.tabID;
+    // A web content-script frame reads only a capture made in its own tab AND its own origin,
+    // so a cross-origin child frame cannot take the top frame's capture (B-742). A legacy item
+    // with no recorded origin falls back to the tab check alone.
+    if (captured.tabID !== sender.tabID) {
+        return false;
+    }
+    return captured.origin === null || captured.origin === sender.origin;
 }

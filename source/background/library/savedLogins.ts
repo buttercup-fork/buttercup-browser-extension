@@ -6,6 +6,8 @@ import type { UsedCredentials } from "../../shared/types.js";
 export interface SavedLoginItem {
     credentials: UsedCredentials;
     tabID: number;
+    /** The origin of the frame that captured the login (null for legacy items without one) */
+    origin: string | null;
 }
 
 export interface SavedLoginMap {
@@ -14,18 +16,19 @@ export interface SavedLoginMap {
     set(key: string, value: SavedLoginItem): unknown;
 }
 
-export type TabRule = (capturedInTabID: number) => boolean;
+/** Decides, for a captured login, whether a sender may read or change it (tab and origin) */
+export type CaptureRule = (item: Pick<SavedLoginItem, "tabID" | "origin">) => boolean;
 
-export function readSavedLogin(memory: SavedLoginMap, id: string, mayRead: TabRule): UsedCredentials | null {
+export function readSavedLogin(memory: SavedLoginMap, id: string, mayRead: CaptureRule): UsedCredentials | null {
     const item = memory.get(id);
-    return item && mayRead(item.tabID) ? item.credentials : null;
+    return item && mayRead(item) ? item.credentials : null;
 }
 
 /** Stop the save prompt for a captured login (the one under its ID and the "last" one), where the rule allows */
-export function stopSavePrompt(memory: SavedLoginMap, id: string, mayWrite: TabRule): void {
+export function stopSavePrompt(memory: SavedLoginMap, id: string, mayWrite: CaptureRule): void {
     for (const key of [id, "last"]) {
         const item = memory.has(key) ? memory.get(key) : undefined;
-        if (item && item.credentials.id === id && mayWrite(item.tabID)) {
+        if (item && item.credentials.id === id && mayWrite(item)) {
             memory.set(key, { ...item, credentials: { ...item.credentials, promptSave: false } });
         }
     }
