@@ -50,6 +50,7 @@
     "browser_specific_settings": {
         "gecko": {
             "id": "{245ac273-f695-41d0-836f-ffe171c92cce}",
+            "strict_min_version": "125.0",
             "data_collection_permissions": {
                 "required": ["none"]
             }

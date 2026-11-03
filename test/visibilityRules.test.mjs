@@ -1,6 +1,37 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { StabilityClock, geometryProblem, styleProblem } from "../source/tab/library/visibilityRules.ts";
+import {
+    StabilityClock,
+    geometryProblem,
+    occlusionProblem,
+    styleProblem,
+    topLayerProblem
+} from "../source/tab/library/visibilityRules.ts";
+
+// B-740: when the Popover API exists, the host must really be in the top layer.
+test("topLayerProblem: a cancelled or missing top-layer raise is refused when Popover is supported", () => {
+    assert.equal(topLayerProblem(true, false), "not-top-layer");
+    assert.equal(topLayerProblem(true, true), null);
+});
+
+test("topLayerProblem: without the Popover API there is no top layer to require", () => {
+    assert.equal(topLayerProblem(false, false), null);
+    assert.equal(topLayerProblem(false, true), null);
+});
+
+// B-740: a decoy painted over the dialog is caught even when no sampled style changed.
+test("occlusionProblem: a point whose topmost element is not the host means a cover", () => {
+    assert.equal(occlusionProblem([true, false, true], false), "covered");
+});
+
+test("occlusionProblem: a page-added host pseudo-element is a cover", () => {
+    assert.equal(occlusionProblem([true, true, true], true), "host-pseudo-cover");
+});
+
+test("occlusionProblem: the host on top at every point and no pseudo is clear (positive control)", () => {
+    assert.equal(occlusionProblem([true, true, true], false), null);
+    assert.equal(occlusionProblem([], false), null);
+});
 
 const PLAIN = {
     clipPath: "none",

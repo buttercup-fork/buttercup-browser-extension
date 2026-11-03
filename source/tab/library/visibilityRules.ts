@@ -59,6 +59,32 @@ export function geometryProblem(
 }
 
 /**
+ * Why the dialog is not safely in the browser's top layer, or null. When the Popover API
+ * exists we require the host to actually be in the top layer. A page can cancel the raise
+ * (a `beforetoggle` preventDefault, or a shadow-root popover that keeps the host out), and the
+ * old guard then silently dropped to a mode with no occlusion test, so a decoy over the dialog
+ * went unseen (B-740). On a browser without the Popover API there is no top layer to require,
+ * and the occlusion test below is the only guard.
+ */
+export function topLayerProblem(popoverSupported: boolean, hostInTopLayer: boolean): string | null {
+    if (popoverSupported && !hostInTopLayer) return "not-top-layer";
+    return null;
+}
+
+/**
+ * Why something is painted over the dialog box, or null. `topmostAtPoints` is, for each point
+ * sampled over the dialog, whether the topmost element there is the dialog's own host (the only
+ * thing that should be on top of it). `hostHasCoveringPseudo` is whether the host carries a
+ * `::before`/`::after` box, which the dialog never adds itself. Either means a page-painted
+ * decoy lies over the dialog even though its own styles look unchanged (B-740).
+ */
+export function occlusionProblem(topmostAtPoints: Array<boolean>, hostHasCoveringPseudo: boolean): string | null {
+    if (hostHasCoveringPseudo) return "host-pseudo-cover";
+    if (topmostAtPoints.length > 0 && topmostAtPoints.some((isHost) => !isHost)) return "covered";
+    return null;
+}
+
+/**
  * Remembers the last moment the dialog was not fully visible. A fill is allowed
  * only when the dialog is visible now and has been for at least `minVisibleMs`,
  * so a page cannot hide it and show it again just for the moment of the click.
