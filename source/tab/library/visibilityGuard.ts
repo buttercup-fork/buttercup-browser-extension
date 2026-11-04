@@ -1,4 +1,4 @@
-import { StabilityClock, geometryProblem, styleProblem } from "./visibilityRules.js";
+import { StabilityClock, geometryProblem, occlusionProblem, styleProblem, topLayerProblem } from "./visibilityRules.js";
 
 /** How long the dialog must have been fully visible before a fill goes ahead (B-597) */
 export const MIN_VISIBLE_MS = 500;
@@ -26,10 +26,51 @@ export function raiseToTopLayer(host: HTMLElement): boolean {
         if (!host.hasAttribute("popover")) host.setAttribute("popover", "manual");
         if (host.matches(":popover-open")) (host as any).hidePopover();
         (host as any).showPopover();
-        return true;
+        // Report the real result: a page can cancel the opening `beforetoggle`, so showPopover()
+        // returning without throwing does not mean the host reached the top layer (B-740).
+        return host.matches(":popover-open");
     } catch (err) {
         return false;
     }
+}
+
+/**
+ * Whether something is painted over the dialog box. Samples points across the box: the topmost
+ * element at each must be the dialog's own host (its shadow content and the host both resolve to
+ * the host from the document). Also checks the host for a page-added ::before/::after cover.
+ *
+ * Known residual limit on Firefox (B-740, accepted): a cover that is `pointer-events:none` AND
+ * sits in a closed shadow root in the top layer is invisible to script here — `elementsFromPoint`
+ * skips `pointer-events:none` elements, and `querySelectorAll(':popover-open')` does not cross
+ * shadow boundaries. Only paint-occlusion detection (IntersectionObserver v2) can see such a
+ * cover; Chromium has it (occlusion.ts refuses the fill there), Firefox does not, so that one
+ * clickjacking variant is not stopped on Firefox. This matches upstream's posture.
+ */
+function overlayProblem(host: HTMLElement, content: HTMLElement): string | null {
+    let hostHasCoveringPseudo = false;
+    try {
+        for (const pseudo of ["::before", "::after"]) {
+            const value = window.getComputedStyle(host, pseudo).content;
+            if (value && value !== "none" && value !== "normal") {
+                hostHasCoveringPseudo = true;
+                break;
+            }
+        }
+    } catch (err) {
+        // getComputedStyle on a pseudo-element can throw in older engines; treat as no pseudo
+    }
+    const rect = content.getBoundingClientRect();
+    const xs = [rect.left + 6, rect.left + rect.width / 2, rect.right - 6];
+    const ys = [rect.top + 6, rect.top + rect.height / 2, rect.bottom - 6];
+    const topmostAtPoints: Array<boolean> = [];
+    for (const x of xs) {
+        for (const y of ys) {
+            if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) continue;
+            const topmost = document.elementsFromPoint(x, y)[0] ?? null;
+            topmostAtPoints.push(topmost === host);
+        }
+    }
+    return occlusionProblem(topmostAtPoints, hostHasCoveringPseudo);
 }
 
 function otherTopLayerOpen(host: HTMLElement): boolean {
@@ -56,24 +97,25 @@ export function watchDialogVisibility(
     expected: { height: number; width: number }
 ): VisibilityGuard {
     const clock = new StabilityClock(MIN_VISIBLE_MS, performance.now());
-    let usesTopLayer = false;
-    try {
-        usesTopLayer = host.hasAttribute("popover") && host.matches(":popover-open");
-    } catch (err) {
-        usesTopLayer = false;
-    }
+    const popoverSupported = supportsPopover(host);
+    const inTopLayer = (): boolean => {
+        try {
+            return host.hasAttribute("popover") && host.matches(":popover-open");
+        } catch (err) {
+            return false;
+        }
+    };
     let stopped = false;
 
     const findProblem = (): string | null => {
         if (document.visibilityState !== "visible") return "tab-hidden";
         if (!host.isConnected || !content.isConnected) return "removed";
-        if (usesTopLayer) {
-            try {
-                if (!host.matches(":popover-open")) return "left-top-layer";
-            } catch (err) {
-                return "left-top-layer";
-            }
-        }
+        const usesTopLayer = inTopLayer();
+        // When the browser has the Popover API, the host must actually be in the top layer. A
+        // page that cancels the raise leaves the dialog in the page's own stacking context with
+        // no protection, so refuse rather than fall back silently (B-740).
+        const topLayer = topLayerProblem(popoverSupported, usesTopLayer);
+        if (topLayer) return topLayer;
         if (document.fullscreenElement && document.fullscreenElement !== host) return "fullscreen";
         // In the top layer the page's ancestors no longer paint over or fade the dialog
         // (it is drawn outside their stacking contexts), so only the dialog box and its
@@ -88,10 +130,15 @@ export function watchDialogVisibility(
             const parent: Element | null = el.parentElement;
             el = parent ?? (el.parentNode instanceof ShadowRoot ? el.parentNode.host : null);
         }
-        return geometryProblem(content.getBoundingClientRect(), expected, {
+        const geometry = geometryProblem(content.getBoundingClientRect(), expected, {
             height: window.innerHeight,
             width: window.innerWidth
         });
+        if (geometry) return geometry;
+        // Styles can look untouched while a page-painted decoy (a shadow-root popover, a host
+        // pseudo-element, or an ordinary overlay when there is no top layer) lies over the
+        // dialog. Check what is actually painted on top of the box (B-740).
+        return overlayProblem(host, content);
     };
 
     const sample = (): string | null => {
@@ -107,7 +154,7 @@ export function watchDialogVisibility(
             sample();
             return;
         }
-        if (usesTopLayer && otherTopLayerOpen(host)) {
+        if (inTopLayer() && otherTopLayerOpen(host)) {
             // Something else entered the top layer and may now cover the dialog
             clock.markProblem("top-layer-competition", performance.now());
             raiseToTopLayer(host);
