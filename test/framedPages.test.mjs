@@ -58,13 +58,18 @@ test("every type on the allow-list is allowed, and anything that is not a known 
     }
 });
 
-test("a saved login captured in another tab is not readable by a page or frame of this tab", () => {
-    const contentScriptOrFrame = { tabID: 5, isExtensionTab: false };
-    assert.equal(mayReadSavedLogin(5, contentScriptOrFrame), true);
-    assert.equal(mayReadSavedLogin(6, contentScriptOrFrame), false);
+test("a saved login captured in another tab, or another origin, is not readable by a frame of this tab", () => {
+    const sameOriginFrame = { tabID: 5, isExtensionContext: false, origin: "https://a.example" };
+    const capturedHere = { tabID: 5, origin: "https://a.example" };
+    assert.equal(mayReadSavedLogin(capturedHere, sameOriginFrame), true);
+    assert.equal(mayReadSavedLogin({ tabID: 6, origin: "https://a.example" }, sameOriginFrame), false);
+    // A cross-origin child frame in the same tab cannot read the top frame's capture (B-742)
+    const crossOriginChild = { tabID: 5, isExtensionContext: false, origin: "https://frame.test" };
+    assert.equal(mayReadSavedLogin(capturedHere, crossOriginChild), false);
 });
 
-test("the toolbar popup (no tab) and the extension's own tabs still read every capture", () => {
-    assert.equal(mayReadSavedLogin(6, { tabID: null, isExtensionTab: false }), true);
-    assert.equal(mayReadSavedLogin(6, { tabID: 9, isExtensionTab: true }), true);
+test("the toolbar popup (no tab) and the extension's own tabs/frames still read every capture", () => {
+    const captured = { tabID: 5, origin: "https://a.example" };
+    assert.equal(mayReadSavedLogin(captured, { tabID: null, isExtensionContext: false, origin: null }), true);
+    assert.equal(mayReadSavedLogin(captured, { tabID: 9, isExtensionContext: true, origin: null }), true);
 });

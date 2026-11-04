@@ -48,6 +48,7 @@ import { createNewTab, getExtensionURL } from "../../shared/library/extension.js
 import { sendFrameMessage, sendTabsMessage } from "./tabs.js";
 import { getPopupSessions } from "./popupSessions.js";
 import { isAllowedForFramedExtensionPage, mayReadSavedLogin } from "../library/framedPages.js";
+import type { CaptureRule } from "../library/savedLogins.js";
 import { otpURIToDigits } from "../../shared/library/otp.js";
 import { formatURL } from "../../shared/library/url.js";
 
@@ -100,11 +101,27 @@ function isExtensionTab(sender: chrome.runtime.MessageSender): boolean {
     return !!sender.tab && sender.frameId === 0 && !!sender.url && sender.url.indexOf(getExtensionURL("")) === 0;
 }
 
-/** Which captured logins this sender may read or change: its own tab's, unless it is the toolbar popup or an extension tab */
-function savedLoginReader(sender: chrome.runtime.MessageSender): (capturedInTabID: number) => boolean {
+/** The origin of a sender's frame (null if it has no parseable URL) */
+function senderOrigin(sender: chrome.runtime.MessageSender): string | null {
+    if (!sender.url) return null;
+    try {
+        return new URL(sender.url).origin;
+    } catch (err) {
+        return null;
+    }
+}
+
+/**
+ * Which captured logins this sender may read or change. The toolbar popup, the extension's own
+ * tabs and its framed pages see every capture; a web content-script frame sees only a capture
+ * made in its own tab and its own origin, so a cross-origin child frame cannot read the top
+ * frame's capture (B-742).
+ */
+function savedLoginReader(sender: chrome.runtime.MessageSender): CaptureRule {
     const tabID = sender.tab?.id ?? null;
-    const extensionTab = isExtensionTab(sender);
-    return (capturedInTabID) => mayReadSavedLogin(capturedInTabID, { isExtensionTab: extensionTab, tabID });
+    const isExtensionContext = isExtensionTab(sender) || isFramedExtensionPage(sender);
+    const origin = senderOrigin(sender);
+    return (item) => mayReadSavedLogin(item, { tabID, isExtensionContext, origin });
 }
 
 async function requirePopupSession(sender: chrome.runtime.MessageSender) {
@@ -272,7 +289,9 @@ async function handleMessage(
                 sendResponse({ credentials: [null] });
                 break;
             }
-            let credentials = getLastCredentials(tabID);
+            // Scoped to the requesting frame's tab and origin, so a cross-origin child frame
+            // does not receive the top frame's capture (B-742)
+            let credentials = getLastCredentials(savedLoginReader(sender));
             if (credentials && excludeSaved && (await credentialsAlreadyStored(credentials))) {
                 credentials = null;
             }
@@ -437,7 +456,8 @@ async function handleMessage(
             if (!sender.tab?.id) {
                 throw new Error("No tab ID available for background message");
             }
-            updateUsedCredentials(credentials, sender.tab.id);
+            // Record the capturing frame's origin so only that origin can read it back (B-742)
+            updateUsedCredentials(credentials, sender.tab.id, senderOrigin(sender));
             sendResponse({});
             break;
         }
