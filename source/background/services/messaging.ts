@@ -47,7 +47,7 @@ import { markNotificationRead } from "./notifications.js";
 import { createNewTab, getExtensionURL } from "../../shared/library/extension.js";
 import { sendFrameMessage, sendTabsMessage } from "./tabs.js";
 import { getPopupSessions } from "./popupSessions.js";
-import { isAllowedForFramedExtensionPage, mayReadSavedLogin } from "../library/framedPages.js";
+import { isMessageAllowedForSender, mayReadSavedLogin, type SenderKind } from "../library/framedPages.js";
 import type { CaptureRule } from "../library/savedLogins.js";
 import { otpURIToDigits } from "../../shared/library/otp.js";
 import { formatURL } from "../../shared/library/url.js";
@@ -99,6 +99,24 @@ function isFramedExtensionPage(sender: chrome.runtime.MessageSender): boolean {
 /** An extension page that is the whole tab (`full.html`), not a frame of a web page */
 function isExtensionTab(sender: chrome.runtime.MessageSender): boolean {
     return !!sender.tab && sender.frameId === 0 && !!sender.url && sender.url.indexOf(getExtensionURL("")) === 0;
+}
+
+/**
+ * The trust class of a sender, used to gate which message types it may use (B-626). Fail-closed:
+ *  - `trusted`: the toolbar popup (no tab) and the extension's own full-page tabs (`full.html`).
+ *  - `framedExtensionPage`: a copy of `popup.html` in a frame of a web page (the in-page dialog).
+ *  - `contentScript`: `tab.js` in a web page, AND any other tab-attached sender that is neither of
+ *    the above (an unrecognised or url-less tab sender falls here, not into `trusted`).
+ * The caller has already checked `sender.id === runtime.id`.
+ */
+function senderKind(sender: chrome.runtime.MessageSender): SenderKind {
+    if (!sender.tab || isExtensionTab(sender)) {
+        return "trusted";
+    }
+    if (isFramedExtensionPage(sender)) {
+        return "framedExtensionPage";
+    }
+    return "contentScript";
 }
 
 /** The origin of a sender's frame (null if it has no parseable URL) */
@@ -651,10 +669,18 @@ export function initialise() {
         if (sender.id !== browser.runtime.id) {
             return;
         }
-        if (isFramedExtensionPage(sender) && !isAllowedForFramedExtensionPage(request?.type)) {
-            // A copy of popup.html in a frame of a web page (the dialog, or one that
-            // the page framed itself) may not use the rest of the extension
-            sendResponse({ error: "Not available to a framed page" });
+        // Gate the background API by the sender's trust class (B-626). A copy of popup.html in a
+        // frame of a web page (the dialog) is limited to the framed-page allow-list; a content
+        // script - and any other tab-attached sender - is limited to the content-script allow-list,
+        // so a page-context sender cannot reach vault reads/writes, desktop auth, settings or reset.
+        const kind = senderKind(sender);
+        if (!isMessageAllowedForSender(kind, request?.type)) {
+            sendResponse({
+                error:
+                    kind === "framedExtensionPage"
+                        ? "Not available to a framed page"
+                        : "Not available to a content script"
+            });
             return;
         }
         handleMessage(request, sender, sendResponse).catch((err) => {
