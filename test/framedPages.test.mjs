@@ -2,10 +2,33 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+    CONTENT_SCRIPT_MESSAGES,
     FRAMED_EXTENSION_PAGE_MESSAGES,
+    isAllowedForContentScript,
     isAllowedForFramedExtensionPage,
+    isMessageAllowedForSender,
     mayReadSavedLogin
 } from "../source/background/library/framedPages.ts";
+
+// The vault-reaching message types a page-context sender must never be allowed to use (B-626):
+// the live-vault reads, the vault write, desktop auth/pairing, settings and reset.
+const SENSITIVE_TYPES = [
+    "getCredentials",
+    "searchEntriesByTerm",
+    "searchEntriesByURL",
+    "getRecentEntries",
+    "getOTPs",
+    "getDesktopVaultsTree",
+    "getDesktopVaultSources",
+    "openEntryPage",
+    "saveCredentialsToVault",
+    "authenticateDesktopConnection",
+    "clearDesktopAuthentication",
+    "initiateDesktopConnection",
+    "promptUnlockSource",
+    "setConfigurationValue",
+    "resetSettings"
+];
 
 // Every message type the background knows, read from the enum itself so that a new type
 // is refused for a framed page until someone adds it to the allow-list on purpose
@@ -55,6 +78,62 @@ test("every type on the allow-list is allowed, and anything that is not a known 
     }
     for (const type of [undefined, null, 0, {}, [], "", "unknownType", "__proto__", "constructor"]) {
         assert.equal(isAllowedForFramedExtensionPage(type), false);
+    }
+});
+
+test("every entry of the content-script allow-list is a real message type", () => {
+    assert.ok(CONTENT_SCRIPT_MESSAGES.length > 0);
+    for (const type of CONTENT_SCRIPT_MESSAGES) {
+        assert.ok(ALL_TYPES.includes(type), `${type} is not a BackgroundMessageType`);
+    }
+});
+
+test("the content-script allow-list never includes a sensitive, vault-reaching type", () => {
+    for (const type of SENSITIVE_TYPES) {
+        assert.ok(ALL_TYPES.includes(type), `${type} is not a BackgroundMessageType (test is stale)`);
+        assert.equal(isAllowedForContentScript(type), false, `${type} must never be allowed for a content script`);
+    }
+});
+
+test("a content script is refused for every message type that is not on its allow-list", () => {
+    const refused = ALL_TYPES.filter((type) => !CONTENT_SCRIPT_MESSAGES.includes(type));
+    assert.ok(refused.length > 0);
+    for (const type of refused) {
+        assert.equal(isAllowedForContentScript(type), false, `${type} must be refused`);
+    }
+});
+
+test("every type on the content-script allow-list is allowed, and a non-string is refused", () => {
+    for (const type of CONTENT_SCRIPT_MESSAGES) {
+        assert.equal(isAllowedForContentScript(type), true);
+    }
+    for (const type of [undefined, null, 0, {}, [], "", "unknownType", "__proto__", "constructor"]) {
+        assert.equal(isAllowedForContentScript(type), false);
+    }
+});
+
+test("the per-sender gate: trusted senders may use everything, pages are limited to their list", () => {
+    // A trusted sender (toolbar popup / the extension's own full.html tab) may use every type,
+    // including the sensitive ones - that is where the real callers live.
+    for (const type of [...ALL_TYPES]) {
+        assert.equal(isMessageAllowedForSender("trusted", type), true, `trusted must allow ${type}`);
+    }
+    // A content script may NOT use any sensitive type (B-626).
+    for (const type of SENSITIVE_TYPES) {
+        assert.equal(isMessageAllowedForSender("contentScript", type), false, `content script must refuse ${type}`);
+    }
+    // A framed page may NOT use any sensitive type either, except the few the in-page dialog
+    // genuinely needs and that are on its own allow-list (e.g. getDesktopVaultSources for the
+    // save-target picker - source metadata, not vault contents).
+    for (const type of SENSITIVE_TYPES.filter((t) => !FRAMED_EXTENSION_PAGE_MESSAGES.includes(t))) {
+        assert.equal(isMessageAllowedForSender("framedExtensionPage", type), false, `framed page must refuse ${type}`);
+    }
+    // Each page class may still use exactly its own allow-list.
+    for (const type of CONTENT_SCRIPT_MESSAGES) {
+        assert.equal(isMessageAllowedForSender("contentScript", type), true);
+    }
+    for (const type of FRAMED_EXTENSION_PAGE_MESSAGES) {
+        assert.equal(isMessageAllowedForSender("framedExtensionPage", type), true);
     }
 });
 

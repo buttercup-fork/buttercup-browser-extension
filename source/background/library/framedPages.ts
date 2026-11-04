@@ -30,6 +30,51 @@ export function isAllowedForFramedExtensionPage(type: unknown): boolean {
 }
 
 /**
+ * What the content script (`tab.js`, injected into every frame of every page) may ask the
+ * background. These are exactly the messages the `source/tab` code sends: the auto-login
+ * probe, the config and disabled-domain reads, the save-capture flow (tab+origin scoped in
+ * the handlers) and the popup-session handshake. Everything else - the live-vault reads
+ * (search, OTPs, recents), the vault WRITE, desktop auth/pairing, settings and reset - is
+ * for the toolbar popup and the extension's own tabs only, and is refused for a content
+ * script so that a page-context sender cannot reach the whole background API (B-626).
+ */
+export const CONTENT_SCRIPT_MESSAGES: ReadonlyArray<`${BackgroundMessageType}`> = [
+    "getTabAutoLogin",
+    "getConfiguration",
+    "getDisabledDomains",
+    "getLastSavedCredentials",
+    "getCredentialsForID",
+    "saveUsedCredentials",
+    "claimPopupToken",
+    "endPopupSession",
+    "registerPopupForm"
+];
+
+export function isAllowedForContentScript(type: unknown): boolean {
+    return typeof type === "string" && (CONTENT_SCRIPT_MESSAGES as ReadonlyArray<string>).includes(type);
+}
+
+/**
+ * How much of the background API a sender may use, by trust class. `trusted` is the toolbar
+ * popup (no tab) and the extension's own full-page tabs; `framedExtensionPage` is a copy of
+ * `popup.html` in a frame of a web page (the in-page dialog); `contentScript` is `tab.js` in
+ * a web page, and also the fail-closed default for any other tab-attached sender. The caller
+ * (messaging.ts) decides the class from the browser-reported sender; this function holds the
+ * decision so it can be unit-tested without a browser.
+ */
+export type SenderKind = "trusted" | "framedExtensionPage" | "contentScript";
+
+export function isMessageAllowedForSender(kind: SenderKind, type: unknown): boolean {
+    if (kind === "trusted") {
+        return true;
+    }
+    if (kind === "framedExtensionPage") {
+        return isAllowedForFramedExtensionPage(type);
+    }
+    return isAllowedForContentScript(type);
+}
+
+/**
  * Whether a saved login (captured in `capturedInTabID`) may be read by a sender. A
  * sender that is a page or frame of a tab (a content script, or a framed copy of the
  * popup) only reads what was captured in its own tab; the toolbar popup has no tab
