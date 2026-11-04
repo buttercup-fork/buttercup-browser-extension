@@ -1,9 +1,11 @@
-import React, { MouseEvent, useCallback, useMemo } from "react";
+import React, { MouseEvent, useCallback, useContext, useMemo } from "react";
 import styled from "styled-components";
 import cn from "classnames";
 import { Button, Classes, Intent, Spinner, Text } from "@blueprintjs/core";
 import { SiteIcon } from "../../../shared/components/SiteIcon.js";
 import { extractDomain } from "../../../shared/library/domain.js";
+import { LaunchContext } from "../contexts/LaunchContext.js";
+import { otpCopyButtonVisible } from "../../library/otpCopy.js";
 import { PreparedOTP } from "../../hooks/otp.js";
 import { copyTextToClipboard } from "../../services/clipboard.js";
 import { getToaster } from "../../../shared/services/notifications.js";
@@ -82,6 +84,10 @@ export function OTPItem(props: OTPItemProps) {
         otp,
         onClick
     } = props;
+    // The in-page dialog (source "page") is a clickjacking target and its copy path has no
+    // visibility guard, so the clipboard button is offered only in the toolbar popup, matching
+    // the entry rows (EntryItem) (B-741).
+    const { source: popupSource } = useContext(LaunchContext);
     const entryDomain = useMemo(() => otp.loginURL ? extractDomain(otp.loginURL) : null, [otp]);
     const handleOTPClick = useCallback(() => {
         onClick();
@@ -142,7 +148,7 @@ export function OTPItem(props: OTPItemProps) {
                     />
                     <OTPCodePart>{codeFirst}</OTPCodePart>
                     <OTPCodePart>{codeSecond}</OTPCodePart>
-                    {!otp.errored && (
+                    {otpCopyButtonVisible(popupSource, otp.errored) && (
                         <Button
                             icon="clipboard"
                             minimal
