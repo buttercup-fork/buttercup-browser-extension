@@ -188,22 +188,43 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
     };
     // @ts-ignore
     mount(input.offsetParent, button);
+    let hidden = false;
+    const setHidden = (hide: boolean) => {
+        if (hide === hidden) return;
+        hidden = hide;
+        setStyle(button, { display: hide ? "none" : "" });
+    };
     const reprocessButton = () => {
         try {
-            if (!input.offsetParent) {
-                // The input (or an ancestor) is currently hidden - e.g. an
-                // inactive tab within a modal. offsetLeft/offsetTop read 0
-                // in this state, which would snap the button to the top of
-                // its own (still-visible) mount container. Leave the button
-                // exactly where it is instead; the next tick after the
-                // input is visible again will restore its correct position.
+            if (!button.isConnected) {
+                // The page removed our button; the dismount handler takes over
+                return;
+            }
+            if (!input.isConnected || !input.offsetParent) {
+                // The input is hidden (a collapsed panel, an inactive tab) or
+                // was removed from the page, while the container holding our
+                // button may still be visible. Hide the button rather than
+                // leave it floating over unrelated content (B-745). This runs
+                // every tick, so the button comes back as soon as the input
+                // is rendered again.
+                setHidden(true);
                 return;
             }
             // Measure the width again: the input may have attached while
             // narrow and widened since (B-721). Our padding is on by now.
             const currentWidth = input.getBoundingClientRect().width;
             if (currentWidth <= 0) {
+                setHidden(true);
                 return;
+            }
+            const offsetParent = input.offsetParent as HTMLElement;
+            if (button.parentElement !== offsetParent) {
+                // offsetLeft/offsetTop are now relative to a different
+                // container (an ancestor became positioned, or the input was
+                // moved), so follow the input into it (B-745)
+                updateOffsetParentPositioning(offsetParent);
+                setStyle(button, { zIndex: findBestZIndexInContainer(offsetParent) });
+                offsetParent.appendChild(button);
             }
             left = calculateLeft(currentWidth, buttonWidth);
             top = input.offsetTop;
@@ -211,11 +232,15 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
                 top: `${top}px`,
                 left: `${left}px`
             });
+            setHidden(false);
         } catch (err) {
-            clearInterval(reprocessInterval);
-            removeOnBodyWidthResize();
-            document.removeEventListener("visibilitychange", handleVisibilityChange);
+            teardown();
         }
+    };
+    const teardown = () => {
+        clearInterval(reprocessInterval);
+        removeOnBodyWidthResize();
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
     // Browsers throttle setInterval heavily in background tabs (down to
     // roughly once a minute), so a layout shift that happens while this tab
@@ -231,10 +256,19 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
     document.addEventListener("visibilitychange", handleVisibilityChange);
     const removeOnBodyWidthResize = onBodyWidthResize(reprocessButton);
     const reprocessInterval = setInterval(reprocessButton, 1250);
-    onElementDismount(button, () => {
-        document.removeEventListener("visibilitychange", handleVisibilityChange);
-        reattachCB();
-    });
+    const watchDismount = () =>
+        onElementDismount(button, () => {
+            if (button.isConnected) {
+                // We moved it into the input's new offset parent: keep watching
+                watchDismount();
+                return;
+            }
+            // The page removed the button: stop this one's timers before
+            // attaching a fresh one, so two never run for the same input
+            teardown();
+            reattachCB();
+        });
+    watchDismount();
     reprocessButton();
 }
 
