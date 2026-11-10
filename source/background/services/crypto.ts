@@ -1,11 +1,13 @@
 import { EncryptionAlgorithm, createAdapter } from "iocane";
 import { deriveSecretKey, importECDHKey } from "./cryptoKeys.js";
+import { assertGCMPayload } from "../library/channelCipher.js";
 
 export async function decryptPayload(
     payload: string,
     sourcePublicKey: string,
     targetPrivateKey: string
 ): Promise<string> {
+    assertGCMPayload(payload);
     const privateKey = await importECDHKey(targetPrivateKey);
     const publicKey = await importECDHKey(sourcePublicKey);
     const secret = await deriveSecretKey(privateKey, publicKey);
