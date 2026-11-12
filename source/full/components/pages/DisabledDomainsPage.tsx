@@ -11,6 +11,7 @@ import { ConfirmDialog } from "../../../shared/components/ConfirmDialog.js";
 import { getToaster } from "../../../shared/services/notifications.js";
 import { localisedErrorMessage } from "../../../shared/library/error.js";
 import { removeDisabledDomain } from "../../services/disabledDomains.js";
+import { deleteDomainDescriptionHTML } from "../../../shared/library/disabledDomainsText.js";
 
 const ActionCell = styled.td`
     vertical-align: middle !important;
@@ -115,7 +116,7 @@ export function DisabledDomainsPage() {
                 title={t("disabled-domains-page.delete-dialog.title")}
             >
                 <span dangerouslySetInnerHTML={{
-                    __html: t("disabled-domains-page.delete-dialog.description").replace("{{domain}}", removeDomain ?? "")
+                    __html: deleteDomainDescriptionHTML(t, removeDomain ?? "")
                 }} />
             </ConfirmDialog>
         </Layout>
