@@ -9,6 +9,9 @@ import {
     VaultSourceStatus
 } from "buttercup";
 import { ReactChild, ReactChildren } from "react";
+import type { AutoLoginCredentials } from "../background/library/autoLoginCredentials.js";
+
+export type { AutoLoginCredentials };
 
 export interface AddVaultPayload {
     createNew: boolean;
@@ -87,7 +90,7 @@ export enum BackgroundMessageType {
 
 export interface BackgroundResponse {
     available?: boolean;
-    autoLogin?: SearchResult | null;
+    autoLogin?: AutoLoginCredentials | null;
     config?: Configuration;
     credentials?: Array<UsedCredentials | null>;
     domains?: Array<string>;
