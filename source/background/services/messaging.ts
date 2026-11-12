@@ -268,8 +268,9 @@ async function handleMessage(
                 break;
             }
             // The browser reports the asking frame's URL; only a frame on the opened page's site gets the entry (B-599)
-            const entry = getAutoLoginForTab(tabID, sender.url);
-            sendResponse({ autoLogin: entry });
+            // Username, password and OTP digits only, not the entry (B-770)
+            const autoLogin = getAutoLoginForTab(tabID, sender.url);
+            sendResponse({ autoLogin });
             break;
         }
         case BackgroundMessageType.GetConfiguration: {
