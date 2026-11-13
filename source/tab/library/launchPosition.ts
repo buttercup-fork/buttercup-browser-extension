@@ -22,3 +22,51 @@ export function launchButtonLeft(m: LaunchButtonMeasurements): number {
     }
     return m.offsetLeft + (m.width - m.addedPadding) + m.paddingLeft - m.paddingRight;
 }
+
+/** The input as the page styles it, measured with our own padding taken off */
+export interface FieldMeasurements {
+    boxSizing: string;
+    height: number;
+    offsetLeft: number;
+    offsetTop: number;
+    paddingLeft: number;
+    paddingRight: number;
+    width: number;
+}
+
+export interface LaunchButtonGeometry {
+    buttonHeight: number;
+    buttonWidth: number;
+    iconSize: number;
+    /** The right padding to give the input so its text stays clear of the button */
+    inputPaddingRight: number;
+    left: number;
+    top: number;
+}
+
+/**
+ * Size and place the large launch button from the field's current measurements. Everything is
+ * derived from them each time, never kept from when the button attached: a page can restyle the
+ * field after that (an unstyled form whose stylesheet arrives later: the field grows from 21 to
+ * 34 px tall and its padding from 2 to 15 px), and a button sized at attach time stays small in
+ * the corner (B-783). The page's own padding is the base for ours, so its value is kept.
+ */
+export function launchButtonGeometry(m: FieldMeasurements): LaunchButtonGeometry {
+    const buttonWidth = 0.8 * m.height;
+    return {
+        buttonHeight: m.height,
+        buttonWidth,
+        iconSize: Math.ceil(buttonWidth / 2),
+        inputPaddingRight: m.paddingRight + buttonWidth,
+        left: launchButtonLeft({
+            addedPadding: 0,
+            boxSizing: m.boxSizing,
+            buttonWidth,
+            offsetLeft: m.offsetLeft,
+            paddingLeft: m.paddingLeft,
+            paddingRight: m.paddingRight,
+            width: m.width
+        }),
+        top: m.offsetTop
+    };
+}

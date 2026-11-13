@@ -3,7 +3,8 @@ import { isWithinKnownEditor, itemIsIgnored } from "../library/disable.js";
 import { CLEAR_STYLES, findBestZIndexInContainer } from "../library/styles.js";
 import { onElementDismount } from "../library/dismount.js";
 import { onBodyWidthResize } from "../library/resize.js";
-import { launchButtonLeft } from "../library/launchPosition.js";
+import { launchButtonGeometry } from "../library/launchPosition.js";
+import type { FieldMeasurements } from "../library/launchPosition.js";
 import { getExtensionURL } from "../../shared/library/extension.js";
 import BUTTON_BACKGROUND_IMAGE_RES from "../../../resources/content-button-background.png";
 import INPUT_BACKGROUND_IMAGE_RES from "../../../resources/buttercup-simple-150.png";
@@ -128,31 +129,55 @@ function renderInternalStyle(input: HTMLInputElement, onClick: () => void, input
     };
 }
 
-function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattachCB: () => void, inputBounds: DOMRect) {
-    const bounds = inputBounds || input.getBoundingClientRect();
-    const { width, height } = bounds;
-    const { borderTopLeftRadius, borderBottomLeftRadius, boxSizing, paddingLeft, paddingRight } =
-        window.getComputedStyle(input, null);
-    // Calculate button location
-    const inputLeftPadding = parseInt(paddingLeft, 10) || 0;
-    const inputRightPadding = parseInt(paddingRight, 10) || 0;
-    const buttonWidth = 0.8 * height;
-    const calculateLeft = (inputWidth: number, addedPadding: number) =>
-        launchButtonLeft({
-            addedPadding,
-            boxSizing,
-            buttonWidth,
-            offsetLeft: input.offsetLeft,
-            paddingLeft: inputLeftPadding,
-            paddingRight: inputRightPadding,
-            width: inputWidth
-        });
-    let left = calculateLeft(width, 0);
-    let top = input.offsetTop;
+// The page's own inline right padding of each input we pad, as it was before our first attach.
+// Kept here, not on the element, so a reattach (the page removed our button) starts from the
+// page's value instead of adding our padding on top of our padding.
+const pageInlinePadding = new WeakMap<HTMLInputElement, { value: string; priority: string }>();
+
+function rememberPageInlinePadding(input: HTMLInputElement): { value: string; priority: string } {
+    let saved = pageInlinePadding.get(input);
+    if (!saved) {
+        saved = {
+            value: input.style.getPropertyValue("padding-right"),
+            priority: input.style.getPropertyPriority("padding-right")
+        };
+        pageInlinePadding.set(input, saved);
+    }
+    return saved;
+}
+
+/**
+ * Measure the input as the page styles it now: our padding is taken off for the read and put
+ * back by the caller, so the page's own padding (which can change after we attach) is seen
+ */
+function measureField(input: HTMLInputElement, pagePadding: { value: string; priority: string }): FieldMeasurements {
+    input.style.setProperty("padding-right", pagePadding.value, pagePadding.priority);
+    const { width, height } = input.getBoundingClientRect();
+    const { boxSizing, paddingLeft, paddingRight } = window.getComputedStyle(input, null);
+    return {
+        boxSizing,
+        height,
+        offsetLeft: input.offsetLeft,
+        offsetTop: input.offsetTop,
+        paddingLeft: parseInt(paddingLeft, 10) || 0,
+        paddingRight: parseInt(paddingRight, 10) || 0,
+        width
+    };
+}
+
+function renderButtonStyle(
+    input: HTMLInputElement,
+    onClick: () => void,
+    reattachCB: () => void,
+    _inputBounds: DOMRect
+) {
+    const pagePadding = rememberPageInlinePadding(input);
+    const { borderTopLeftRadius, borderBottomLeftRadius } = window.getComputedStyle(input, null);
+    let geometry = launchButtonGeometry(measureField(input, pagePadding));
     const buttonZ = findBestZIndexInContainer(input.offsetParent as HTMLElement);
     // Input padding
     setStyle(input, {
-        paddingRight: `${inputRightPadding + buttonWidth}px`
+        paddingRight: `${geometry.inputPaddingRight}px`
     });
     // Update input style
     updateOffsetParentPositioning(input.offsetParent as HTMLElement);
@@ -163,13 +188,13 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
         style: {
             ...CLEAR_STYLES,
             position: "absolute",
-            width: `${buttonWidth}px`,
-            height: `${height}px`,
-            left: `${left}px`,
-            top: `${top}px`,
+            width: `${geometry.buttonWidth}px`,
+            height: `${geometry.buttonHeight}px`,
+            left: `${geometry.left}px`,
+            top: `${geometry.top}px`,
             borderRadius: `0 ${borderTopLeftRadius} ${borderBottomLeftRadius} 0`,
             background: `rgb(0, 183, 172) url(${BUTTON_BACKGROUND_IMAGE})`,
-            backgroundSize: `${Math.ceil(buttonWidth / 2)}px`,
+            backgroundSize: `${geometry.iconSize}px`,
             backgroundRepeat: "no-repeat",
             backgroundPosition: "50% 50%",
             border: "1px solid rgb(0, 155, 145)",
@@ -189,6 +214,7 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
     // @ts-ignore
     mount(input.offsetParent, button);
     let hidden = false;
+    let resizeObserver: ResizeObserver | null = null;
     const setHidden = (hide: boolean) => {
         if (hide === hidden) return;
         hidden = hide;
@@ -210,10 +236,14 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
                 setHidden(true);
                 return;
             }
-            // Measure the width again: the input may have attached while
-            // narrow and widened since (B-721). Our padding is on by now.
-            const currentWidth = input.getBoundingClientRect().width;
-            if (currentWidth <= 0) {
+            // Measure the field again, as the page styles it now: it may have
+            // attached while narrow and widened since (B-721), or been
+            // restyled after we attached (its stylesheet arrived later), so
+            // its height and padding changed too (B-783)
+            const measured = measureField(input, pagePadding);
+            geometry = launchButtonGeometry(measured);
+            setStyle(input, { paddingRight: `${geometry.inputPaddingRight}px` });
+            if (measured.width <= 0 || measured.height <= 0) {
                 setHidden(true);
                 return;
             }
@@ -226,11 +256,12 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
                 setStyle(button, { zIndex: findBestZIndexInContainer(offsetParent) });
                 offsetParent.appendChild(button);
             }
-            left = calculateLeft(currentWidth, buttonWidth);
-            top = input.offsetTop;
             setStyle(button, {
-                top: `${top}px`,
-                left: `${left}px`
+                top: `${geometry.top}px`,
+                left: `${geometry.left}px`,
+                width: `${geometry.buttonWidth}px`,
+                height: `${geometry.buttonHeight}px`,
+                backgroundSize: `${geometry.iconSize}px`
             });
             setHidden(false);
         } catch (err) {
@@ -241,6 +272,7 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
         clearInterval(reprocessInterval);
         removeOnBodyWidthResize();
         document.removeEventListener("visibilitychange", handleVisibilityChange);
+        resizeObserver?.disconnect();
     };
     // Browsers throttle setInterval heavily in background tabs (down to
     // roughly once a minute), so a layout shift that happens while this tab
@@ -256,6 +288,16 @@ function renderButtonStyle(input: HTMLInputElement, onClick: () => void, reattac
     document.addEventListener("visibilitychange", handleVisibilityChange);
     const removeOnBodyWidthResize = onBodyWidthResize(reprocessButton);
     const reprocessInterval = setInterval(reprocessButton, 1250);
+    // React when the field itself changes size (restyled, or hidden by the
+    // page: its border box drops to zero) instead of waiting up to a tick,
+    // during which the button floated where the field had been (B-783). The
+    // interval stays as the fallback for moves that do not resize the field.
+    // The callback can change only our padding back to the value it already
+    // had, so it settles after one run.
+    if (typeof ResizeObserver === "function") {
+        resizeObserver = new ResizeObserver(() => reprocessButton());
+        resizeObserver.observe(input, { box: "border-box" });
+    }
     const watchDismount = () =>
         onElementDismount(button, () => {
             if (button.isConnected) {

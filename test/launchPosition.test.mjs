@@ -1,6 +1,52 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { launchButtonLeft } from "../source/tab/library/launchPosition.ts";
+import { launchButtonGeometry, launchButtonLeft } from "../source/tab/library/launchPosition.ts";
+
+// A field measured on a live sign-in page (content-box): before its stylesheet arrived, and after
+const unstyled = {
+    boxSizing: "content-box",
+    height: 21,
+    offsetLeft: 195,
+    offsetTop: 337,
+    paddingLeft: 2,
+    paddingRight: 2,
+    width: 164
+};
+const styled = {
+    boxSizing: "content-box",
+    height: 34,
+    offsetLeft: 195,
+    offsetTop: 337,
+    paddingLeft: 15,
+    paddingRight: 15,
+    width: 250
+};
+
+test("geometry: a field restyled after attaching gets a full-height button at its edge (B-783)", () => {
+    const g = launchButtonGeometry(styled);
+    assert.equal(g.buttonHeight, 34);
+    assert.equal(g.buttonWidth, 0.8 * 34);
+    assert.equal(g.left, 195 + 250);
+    assert.equal(g.top, 337);
+    assert.equal(g.iconSize, Math.ceil((0.8 * 34) / 2));
+});
+
+test("geometry: our padding is the page's padding plus the button, not the attach-time padding (B-783)", () => {
+    assert.equal(launchButtonGeometry(styled).inputPaddingRight, 15 + 0.8 * 34);
+    assert.equal(launchButtonGeometry(unstyled).inputPaddingRight, 2 + 0.8 * 21);
+});
+
+test("geometry: follows every measurement, nothing is kept from an earlier one (B-783)", () => {
+    const before = launchButtonGeometry(unstyled);
+    const after = launchButtonGeometry(styled);
+    assert.notEqual(before.buttonHeight, after.buttonHeight);
+    assert.deepEqual(launchButtonGeometry(styled), after);
+});
+
+test("geometry: border-box puts the button inside the right edge", () => {
+    const g = launchButtonGeometry({ ...styled, boxSizing: "border-box" });
+    assert.equal(g.left, 195 + 250 - 0.8 * 34);
+});
 
 const base = { addedPadding: 0, buttonWidth: 32, offsetLeft: 10, paddingLeft: 8, paddingRight: 8 };
 
