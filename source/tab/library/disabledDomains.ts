@@ -10,7 +10,9 @@
 export function domainIsDisabled(disabledDomains: Array<string>, currentDomain: string): boolean {
     const current = `${currentDomain}`.toLowerCase();
     return disabledDomains.some((disabledDomain) => {
-        const disabled = `${disabledDomain}`.toLowerCase();
+        // Entries stored before B-781 can carry a port ("host:8443"); the page's domain never
+        // does (extractDomain drops it the same way), so compare without it
+        const [disabled] = `${disabledDomain}`.toLowerCase().split(":");
         return disabled.length > 0 && (current === disabled || current.endsWith(`.${disabled}`));
     });
 }
