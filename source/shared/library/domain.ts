@@ -43,6 +43,28 @@ export function extractDomain(str: string): string {
     return domain;
 }
 
+/**
+ * The domain that "Disable" on the save dialog turns prompts off for: the whole site of the page
+ * the login was captured on (B-781). One sign-in often runs across several hosts of a site
+ * (login.example.com, then auth.example.com), and the prompt check covers a
+ * stored domain and its subdomains, so storing the registrable domain (example.com) stops
+ * them all. The full public suffix list is used, private section included, as in
+ * `domainsReferToSameParent`, so sites that only share a hosting suffix (x.github.io) stay
+ * separate. A host that is not under a listed suffix (an IP address, localhost, an intranet
+ * name) is stored as it is. The port is never kept: the check compares hosts without one.
+ * Null for a URL that is not http(s).
+ */
+export function disabledDomainForLoginURL(url: string): string | null {
+    if (!/^https?:\/\/[^\/]+/i.test(url)) return null;
+    const host = extractDomain(url).toLowerCase();
+    if (!host) return null;
+    const parsed = parseDomain(host);
+    if (parsed.type !== ParseResultType.Listed) return host;
+    const { domain, topLevelDomains } = parsed as ParseResultListed;
+    if (!domain || topLevelDomains.length === 0) return host;
+    return [domain, ...topLevelDomains].join(".");
+}
+
 export function extractEntryDomain(entryProperties: PropertyKeyValueObject): string | null {
     const [url] = [
         ...getEntryURLs(entryProperties, EntryURLType.Icon),
