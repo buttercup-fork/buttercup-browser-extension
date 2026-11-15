@@ -1,72 +1,61 @@
-# Privacy Policy
+# Privacy policy: Buttercup (Codekunde) browser extension
 
-This privacy policy concerns the Browser Extension for Buttercup, its use and the data it makes use of.
+Last updated: 2026-11-16
 
-## About Buttercup
+This policy covers the browser extension "Buttercup (Codekunde)", an independent fork of the Buttercup browser extension maintained by Codekunde. It is not made by, or connected to, the original Buttercup project.
 
-Buttercup is a software suite designed to provide a secure application with which to store highly-sensitive information (such as account credentials) in encrypted vault files. Great care is taken to ensure that all secure data remains protected, with as little information as possible being handled by the application and the Buttercup platform therein.
+## In short
 
-### Terms
+- The extension collects no analytics and sends nothing to Codekunde or to any other company.
+- Your vaults stay in the Buttercup desktop app on your computer. The extension asks the desktop app for what it needs over an encrypted connection on your own computer, and never keeps a copy of a vault.
+- Logins are filled into a web page only when you ask for it.
 
-The following terms will appear throughout this document and their meaning is important to grasp for a proper understanding of this policy.
+## How the extension works
 
-| Term              | Description                                           |
-|-------------------|-------------------------------------------------------|
-| Archive           | See "vault".                                          |
-| Call-to-action    | A button or link that indicates to the user that it performs some kind of action. A button with "Login" on it is a good example. |
-| Encryption        | The process of transforming vault contents into a secure, un-readable format for storage that can only be _read_ by providing a master password. |
-| Master password   | The highly secure secret password used to lock and unlock vaults, known only to the user. |
-| Vault             | An encrypted password vault, stored as a file either locally or remotely (on some kind of service). |
+The extension needs the Buttercup desktop app, installed and running on the same computer. The desktop app holds your vaults and unlocks them with your master password; the extension never sees your master password and never reads or writes a vault file.
 
-### Types of data
+When you pair the extension with the desktop app, the two exchange keys and you confirm the pairing with a code shown in the desktop app. From then on, the extension talks to the desktop app at `localhost` (port 12822) only, and the requests and replies are encrypted with those keys. Nothing in this exchange leaves your computer.
 
-Vaults, in their locked state, contain **encrypted data** which represent secret information that Buttercup uses to function (passwords etc.). When unlocked, the data is **unencrypted** and resides in memory on the user's device.
+## What the extension reads in web pages
 
-Buttercup applications may store **unencrypted configuration information** on the device in a standard directory or location. Configuration data does not include any sensitive information. Configuration refers to settings that allow the application to function in a desired manner for the user.
+To offer logins, the extension runs in the web pages you open. It looks for login forms, username and password fields and their submit buttons, and adds its own button to those fields. Web pages and their scripts may be able to tell from these changes that the extension is installed.
 
-Buttercup for Browsers does not collect any **analytics data**, but the hosting platforms (eg. Mozilla/Google) may collect anonymous analytics with regards to the extension itself (installations vs uninstallations, etc.).
+When you sign in on a page, the extension keeps the username and password you typed in memory for up to 15 minutes, so that it can offer to save them to your vault. They are not written to disk, and they are gone when that time is up or the browser closes. A login is saved to your vault only when you choose to save it.
 
-Due to the fact that Buttercup interacts with webpages, the **Document Object Model (DOM)** may be modified by its use.
+## What the extension stores
 
-## Data storage and transfer with regards to 3rd Parties
+In the browser's local storage, on this computer only:
 
-### Remote vault storage
+- the keys and the client ID used for the encrypted connection to the desktop app.
 
-Buttercup vault files, especially with regards to this browser extension, are stored remotely on hosting services. These services (eg. Dropbox, Nextcloud etc.) utilise their own privacy policies and standards, and are responsible for the files stored within their platform. Vaults transferred from the extension to these services are encrypted **before** they leave the application. No unencrypted data is stored on these remote services, besides the filename itself.
+In the browser's sync storage, which your browser may copy to your other devices through your browser account (for example a Google or Firefox account), depending on your browser's settings:
 
-It should be noted that connection logs may be kept on various services. It is the responsibility of the user to take care as to what services they choose to use and connect to, if any.
+- the extension's settings;
+- the list of sites where you switched off the offer to save logins (site names);
+- your recently used entries, as entry and vault IDs with the time of use (no titles, usernames, passwords or web addresses);
+- which of the extension's notices you have already dismissed.
 
-### DOM (Document Object Model)
+No vault content, password or username is kept in browser storage.
 
-The browser extention modifies the DOM of open webpages so that it can track several different items while the page is live:
+## What leaves your computer
 
- * Detected login forms
- * Detected inputs that can be used for login (username/email, password etc.)
- * Submit buttons
- * Potential submit buttons (tracking text that resembles login call-to-actions)
+- **Site icons:** to show an entry's icon, the extension loads `https://<site>/favicon.ico` directly from the website the entry is for. That website sees the request, as it would when you visit it. No icon service or other third party is used, so no one else learns which sites your vault holds logins for.
+- **Filling and opening sites:** when you choose to fill a login, the username, password or one-time code goes into that page's form. When you open an entry's site from the extension, your browser goes to that site.
+- **Clipboard:** when you copy a username, password or one-time code, it is placed on your system clipboard, where other programs can read it.
+- **The browser stores:** Google (Chrome Web Store) and Mozilla (Firefox Add-ons) may keep their own statistics about the extension, such as install counts, under their own privacy policies. Codekunde does not receive any data about you from them.
 
-The extension may add attributes to existing elements, as well as adding entirely new elements (eg. buttons to open the Buttercup login menu). These modifications may indicate to the site, as well as to scripts running on the site, the fact that the current user has the Buttercup browser extension installed.
+Your vault files themselves are stored wherever you keep them through the desktop app (a local file or a cloud storage service you chose). The desktop app encrypts them before they are saved; that is covered by the desktop app, not this extension.
 
-### Analytics
+## Your control
 
-Buttercup does not track any analytics directly. Platforms that Buttercup uses, such as Mozilla (for Firefox addons) or Google (for Chrome extensions), may track analytics that relate to the use of the extension in an anonymous manner. Buttercup makes use of this data for the purpose of analysing product health and potential market expansions.
+- Switch off the offer to save logins for a site from the save prompt, and manage that list in the extension's settings.
+- **Reset settings** in the extension clears its local storage and pairing keys.
+- Removing the extension removes everything it stored in this browser. Data in your browser's sync storage follows your browser's own settings.
 
-## Internal data storage and use
+## Changes and contact
 
-### In-memory vaults
+Changes to this policy are listed in the extension's changelog and on this page, with the date above.
 
-When the vaults are decrypted using the user's master password, the contents of the vault are loaded into memory within the browser. The contents of the vaults are stored within the extension and are not accessible outside of the extension's context. Raw credentials may be transferred to webpages not owned by Buttercup at the request of the user when trying to log in to a website.
+Questions: **buttercup@codekunde.net**
 
-## Your responsibility as a user
-
-By using Buttercup's applications or services, you acknowledge that Buttercup stores highly-sensitive information for you using a **master password**. This password must not be shared with anyone, and should sufficiently strong to ensure that vault integrity is not broken if a bad actor gains access to it. Both the password and the encrypted vault file are the responsibility of the user, and both should be treated as highly sensitive.
-
-## Our responsibility to you, the user
-
-We provide Buttercup as free-to-use software - we take every reasonable precaution to ensure that the vaults are encrypted in a manner that is secure by industry standards. We must ensure that only encrypted data leaves the user's device when storing vaults. We must ensure that only the bare minimum information is shared with 3rd party services to allow Buttercup to integrate with them.
-
-This fork holds itself to a stricter default than "minimum": no per-entry data - not just passwords, but entry domains, titles, or usernames - is routed through any third-party lookup service, even for small conveniences like displaying a site's icon. Where such a feature needs data from a site, it is fetched directly from that site (the one the entry is already for), never through an intermediary that would otherwise learn which services you have saved credentials for.
-
-## Contact
-
-Questions about this privacy policy, or this fork of the extension generally, can be sent to **support@codekunde.net**.
+The same policy is published at https://buttercup.codekunde.net/privacy-extension.html.

@@ -29,7 +29,7 @@ This fork is not affiliated with, endorsed by, or supported by the original Butt
 
 Releases, version tags and (eventual) store listings originate from Codekunde and are not continuations of the upstream project's releases. See [FORK.md](FORK.md) for maintenance notes: extension identity, the self-generated Firefox add-on ID, store-listing status and dependency strategy. **Firefox:** [Buttercup (Codekunde) on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/). **There are no Codekunde Chrome/Edge store listings yet** — on those browsers the extension is currently installed as an unpacked/development build only (see [Development](#development) below).
 
-Questions or support requests for this fork: **support@codekunde.net**.
+Questions or support requests for this fork: **buttercup@codekunde.net**.
 
 ---
 
