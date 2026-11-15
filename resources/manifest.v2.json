@@ -38,8 +38,7 @@
         "http://*/*",
         "https://*/*",
         "storage",
-        "tabs",
-        "unlimitedStorage"
+        "tabs"
     ],
 
     "web_accessible_resources": [
