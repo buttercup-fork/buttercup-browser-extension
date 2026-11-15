@@ -49,9 +49,10 @@ reused here. The AMO listing is a brand-new listing under the ID above.
   not ours.
 - Update the README badges (still pointing at upstream store items) once the
   remaining listings exist.
-- **Support/contact email**: `support@codekunde.net` (decided 2026-09-17) —
-  use this for the developer account registration and as the public
-  support-contact address on each store listing.
+- **Support/contact email**: `buttercup@codekunde.net` (owner, 2026-11-16;
+  was `support@codekunde.net` from 2026-09-17) — use it for everything
+  Buttercup: the public support-contact address on each store listing, the
+  privacy policy, the README and the extension's own text.
 
 ## Dependency strategy
 
