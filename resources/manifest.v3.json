@@ -35,8 +35,7 @@
     "permissions": [
         "clipboardWrite",
         "storage",
-        "tabs",
-        "unlimitedStorage"
+        "tabs"
     ],
 
     "web_accessible_resources": [
