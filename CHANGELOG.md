@@ -1,6 +1,8 @@
 # Buttercup browser extension changelog
 
-## Unreleased (codekunde fork)
+## v4.0.0 (codekunde fork)
+
+The first release of the CodeKunde fork. It replaces 3.3.0.
 
  * **Breaking** (building from source): requires NodeJS 22 or newer; CI builds on NodeJS 22
  * **Changed**: new privacy policy, written for this extension as it works today (the old text was upstream's and said that vaults are decrypted in the browser). Also published at https://buttercup.codekunde.net/privacy-extension.html. The contact address is now buttercup@codekunde.net everywhere, including the extension's own help text (B-195)
