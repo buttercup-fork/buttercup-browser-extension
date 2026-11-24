@@ -66,14 +66,14 @@
     "@blueprintjs/icons": "^4.16.0",
     "@blueprintjs/popover2": "^1.14.11",
     "@blueprintjs/select": "^4.9.24",
-    "@buttercup/channel-queue": "^1.4.0",
-    "@buttercup/locust": "git+https://github.com/buttercup-fork/locust.git#9ea888708954a05927dcebe49c1d75b6f32c4189",
+    "@buttercup/channel-queue": "git+https://github.com/buttercup-fork/channel-queue.git#2b95dcced66e1603fba8f2dd89d54bea4da5cde9",
+    "@buttercup/locust": "git+https://github.com/buttercup-fork/locust.git#3ca8dc3d80f8a2351e0748111cee7c279ce6e337",
     "@types/chrome": "^0.0.251",
     "@types/ms": "^0.7.34",
     "@types/react": "^17.0.38",
     "@types/react-dom": "^17.0.11",
     "babel-loader": "^9.1.3",
-    "buttercup": "git+https://github.com/buttercup-fork/buttercup-core.git#f46a5c3ca5ea0333c65c60ce31f0d58c19d1865b",
+    "buttercup": "git+https://github.com/buttercup-fork/buttercup-core.git#0d678f087aee7afbf49cf792e6165e99f12c7c77",
     "classnames": "^2.2.6",
     "concurrently": "^8.2.2",
     "copy-webpack-plugin": "^14.0.0",
@@ -118,5 +118,10 @@
     "webpack": "^5.90.3",
     "webpack-cli": "^5.1.4",
     "webpack-merge": "^5.10.0"
+  },
+  "overrides": {
+    "@buttercup/dropbox-client": "git+https://github.com/buttercup-fork/dropbox-client.git#1a3b8333c61b452856e7367af4e6ede528377d3a",
+    "@buttercup/googledrive-client": "git+https://github.com/buttercup-fork/googledrive-client.git#6eac68210c85852595738cfa38f671ff90c51238",
+    "@buttercup/onedrive-client": "git+https://github.com/buttercup-fork/onedrive-client.git#5cea3d88cb3e6a10d2bac6f5512be44883214648"
   }
 }
