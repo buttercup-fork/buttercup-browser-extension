@@ -4,7 +4,7 @@ import { CLEAR_STYLES, findBestZIndexInContainer } from "../library/styles.js";
 import { onElementDismount } from "../library/dismount.js";
 import { onBodyWidthResize } from "../library/resize.js";
 import { launchButtonGeometry } from "../library/launchPosition.js";
-import type { FieldMeasurements } from "../library/launchPosition.js";
+import type { FieldMeasurements, LaunchButtonGeometry } from "../library/launchPosition.js";
 import { getExtensionURL } from "../../shared/library/extension.js";
 import BUTTON_BACKGROUND_IMAGE_RES from "../../../resources/content-button-background.png";
 import INPUT_BACKGROUND_IMAGE_RES from "../../../resources/buttercup-simple-150.png";
@@ -147,22 +147,45 @@ function rememberPageInlinePadding(input: HTMLInputElement): { value: string; pr
 }
 
 /**
- * Measure the input as the page styles it now: our padding is taken off for the read and put
- * back by the caller, so the page's own padding (which can change after we attach) is seen
+ * Measure the input as the page styles it now and give it the right padding for the button. Our
+ * padding is taken off for the read, so the page's own padding (which can change after we attach)
+ * is seen. The input's transitions are off while we do this: on a page that animates padding
+ * (`transition: all`), the read would return a value partway back to our padding instead of the
+ * page's, and each measurement would add the button's width on top of the last one, so the
+ * padding grew without end and pushed the field's text, or the field itself, aside
  */
-function measureField(input: HTMLInputElement, pagePadding: { value: string; priority: string }): FieldMeasurements {
-    input.style.setProperty("padding-right", pagePadding.value, pagePadding.priority);
-    const { width, height } = input.getBoundingClientRect();
-    const { boxSizing, paddingLeft, paddingRight } = window.getComputedStyle(input, null);
-    return {
-        boxSizing,
-        height,
-        offsetLeft: input.offsetLeft,
-        offsetTop: input.offsetTop,
-        paddingLeft: parseInt(paddingLeft, 10) || 0,
-        paddingRight: parseInt(paddingRight, 10) || 0,
-        width
+function measureAndPadField(
+    input: HTMLInputElement,
+    pagePadding: { value: string; priority: string }
+): { geometry: LaunchButtonGeometry; measured: FieldMeasurements } {
+    const { style } = input;
+    const pageTransition = {
+        value: style.getPropertyValue("transition-property"),
+        priority: style.getPropertyPriority("transition-property")
     };
+    style.setProperty("transition-property", "none", "important");
+    try {
+        style.setProperty("padding-right", pagePadding.value, pagePadding.priority);
+        const { width, height } = input.getBoundingClientRect();
+        const { boxSizing, paddingLeft, paddingRight } = window.getComputedStyle(input, null);
+        const measured: FieldMeasurements = {
+            boxSizing,
+            height,
+            offsetLeft: input.offsetLeft,
+            offsetTop: input.offsetTop,
+            paddingLeft: parseInt(paddingLeft, 10) || 0,
+            paddingRight: parseInt(paddingRight, 10) || 0,
+            width
+        };
+        const geometry = launchButtonGeometry(measured);
+        style.setProperty("padding-right", `${geometry.inputPaddingRight}px`);
+        // Let the browser apply our padding while transitions are still off, so putting the
+        // page's transitions back starts none
+        void window.getComputedStyle(input, null).paddingRight;
+        return { geometry, measured };
+    } finally {
+        style.setProperty("transition-property", pageTransition.value, pageTransition.priority);
+    }
 }
 
 function renderButtonStyle(
@@ -173,12 +196,9 @@ function renderButtonStyle(
 ) {
     const pagePadding = rememberPageInlinePadding(input);
     const { borderTopLeftRadius, borderBottomLeftRadius } = window.getComputedStyle(input, null);
-    let geometry = launchButtonGeometry(measureField(input, pagePadding));
+    // Measures the field and gives it our padding
+    let { geometry } = measureAndPadField(input, pagePadding);
     const buttonZ = findBestZIndexInContainer(input.offsetParent as HTMLElement);
-    // Input padding
-    setStyle(input, {
-        paddingRight: `${geometry.inputPaddingRight}px`
-    });
     // Update input style
     updateOffsetParentPositioning(input.offsetParent as HTMLElement);
     // Create and add button
@@ -240,9 +260,9 @@ function renderButtonStyle(
             // attached while narrow and widened since (B-721), or been
             // restyled after we attached (its stylesheet arrived later), so
             // its height and padding changed too (B-783)
-            const measured = measureField(input, pagePadding);
-            geometry = launchButtonGeometry(measured);
-            setStyle(input, { paddingRight: `${geometry.inputPaddingRight}px` });
+            const result = measureAndPadField(input, pagePadding);
+            geometry = result.geometry;
+            const { measured } = result;
             if (measured.width <= 0 || measured.height <= 0) {
                 setHidden(true);
                 return;

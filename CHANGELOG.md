@@ -1,5 +1,9 @@
 # Buttercup browser extension changelog
 
+## v4.0.1 (codekunde fork)
+
+ * **Fixed**: on pages whose input fields animate their padding (CSS `transition: all`, common on shop checkouts), the right padding the extension adds for its launch button grew by the button's width every second or so, until the field's text had no room left or the field stretched across the page. The extension now turns the field's transitions off while it measures the page's own padding, so it reads the real value instead of one partway through an animation (B-814)
+
 ## v4.0.0 (codekunde fork)
 
 The first release of the CodeKunde fork. It replaces 3.3.0.
