@@ -99,12 +99,12 @@
     "notifications": {
         "page": {
             "welcome": {
-                "line-1": "Bedankt voor het installeren van de <strong>Buttercup-browserextensie, Codekunde-editie</strong>. Het is een onderhouden fork van de open-source Buttercup-extensie, die de oorspronkelijke makers niet meer ontwikkelen. De extensie vult je inloggegevens in en slaat nieuwe op, met de kluizen in je Buttercup desktop-app.",
+                "line-1": "Bedankt voor het installeren van de <strong>Buttercup-browserextensie, CodeKunde-editie</strong>. Het is een onderhouden fork van de open-source Buttercup-extensie, die de oorspronkelijke makers niet meer ontwikkelen. De extensie vult je inloggegevens in en slaat nieuwe op, met de kluizen in je Buttercup desktop-app.",
                 "line-2": "<strong>De extensie heeft de Buttercup desktop-app nodig</strong>, geïnstalleerd en actief, minstens op de achtergrond. Je kluizen blijven in de desktop-app: de extensie praat ermee via een versleutelde verbinding op je eigen computer en bewaart zelf nooit een kopie van je kluizen. Download de nieuwste desktop-app van <a href='https://buttercup.codekunde.net/'>buttercup.codekunde.net</a>.",
                 "line-3": "Verbinden: kies in de desktop-app <strong>Verbinding → Activeer browsertoegang</strong>. Klik daarna op <strong>Verbinden</strong> in de pop-up van deze extensie en voer de code in die de desktop-app toont.",
                 "line-4": "Vragen of problemen? Mail naar <a href='mailto:buttercup@codekunde.net'>buttercup@codekunde.net</a>.",
-                "signature": "Het Codekunde-team",
-                "title": "Welkom bij Buttercup (Codekunde)"
+                "signature": "Het CodeKunde-team",
+                "title": "Welkom bij Buttercup (CodeKunde)"
             }
         },
         "title": "Meldingen"

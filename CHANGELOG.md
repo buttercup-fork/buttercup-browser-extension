@@ -1,10 +1,11 @@
 # Buttercup browser extension changelog
 
-## v4.0.1 (codekunde fork)
+## v4.0.1 (CodeKunde fork, 2026-11-24)
 
+ * **Changed**: the extension's name, description, toolbar button title and welcome page now spell the fork's name "CodeKunde" (they said "Codekunde")
  * **Fixed**: on pages whose input fields animate their padding (CSS `transition: all`, common on shop checkouts), the right padding the extension adds for its launch button grew by the button's width every second or so, until the field's text had no room left or the field stretched across the page. The extension now turns the field's transitions off while it measures the page's own padding, so it reads the real value instead of one partway through an animation (B-814)
 
-## v4.0.0 (codekunde fork)
+## v4.0.0 (CodeKunde fork, 2026-11-24)
 
 The first release of the CodeKunde fork. It replaces 3.3.0.
 
@@ -24,7 +25,7 @@ The first release of the CodeKunde fork. It replaces 3.3.0.
    * Auto-login hands the page only what it fills: the username, the password and the current one-time code. Before, the content script in the web page's process received the whole entry, with every field, the notes, recovery codes and the one-time code's secret. The code's digits are now made in the background, as for a fill from the popup; an entry whose one-time code can't be read still fills the username and password (B-770, ASVS 15.3.1)
  * **Bugfix** (launch button): on a login page whose stylesheet arrives after the form is shown, the Buttercup button kept the size it had on the unstyled field and sat small in the field's top corner. It now takes its size, position and padding from the field as the page styles it now, and keeps the page's own padding as the base for its own. When the page hides the field (switching to another sign-in method), the button now goes at once instead of floating over the page for up to a second and a quarter (B-783)
  * **Bugfix** (save prompt): **Disable** now turns the prompt off for the whole site, not one host. A sign-in that runs across several hosts of a site (a login page on one subdomain, an SSO or second-factor step on another) prompted again on the host that was not disabled; it now stores the site's registrable domain (`example.com` for `login.example.com`), which covers all its hosts. Sites that only share a hosting suffix (`*.github.io`) stay separate, and an IP address or intranet name is stored as it is. A site on a port (`intranet.example:8443`) could never stay disabled, because the port was stored but the check compares the host without it; entries already saved with a port now match too (B-781)
- * **Bugfix** (launch button): on a login page that shows the password field later (a two-step login such as wordpress.com), the Buttercup button stayed at the field's narrow first width and sat over the left of the password until the page was reloaded. It now follows the field's right edge when the field widens (B-721)
+ * **Bugfix** (launch button): on a login page that shows the password field later (a two-step login), the Buttercup button stayed at the field's narrow first width and sat over the left of the password until the page was reloaded. It now follows the field's right edge when the field widens (B-721)
  * **Bugfix** (in-page dialog): a login form two or more frames deep (a same-origin frame inside another) now opens the dialog; on the previous build it did not
  * **Changed** (in-page dialog): it now offers only the entries that match the address of the frame that holds the form. Recents and manual search are no longer in the in-page dialog; they stay in the toolbar popup. Launch buttons only react to real clicks, not to clicks that a web page makes up
  * **Changed**: the extension no longer asks for the `unlimitedStorage` permission, which nothing used: it keeps only a few small settings and keys (B-789)
@@ -37,7 +38,7 @@ The first release of the CodeKunde fork. It replaces 3.3.0.
  * **Bugfix**: entry icons showed only the generic placeholder again. The 2026-09-17 fix (icons fetched from each entry's own site) lived in our `@buttercup/ui` fork, and was lost when `SiteIcon` moved into the extension with upstream's lookup through `icon.buttercup.pw`, which is offline. `SiteIcon` loads `https://<site>/favicon.ico` straight from the entry's own site again: no icon service, so no third party learns which sites a vault holds logins for. Sites without a favicon at that address keep the placeholder
  * **Bugfix** (Chrome, Edge): the extension couldn't be loaded ("Could not load file 'tab.js' for content script. It isn't UTF-8 encoded"). The bundles contained the Unicode noncharacters U+FFFF and U+EFFFF (in the XML name-character ranges of `fast-xml-parser`, pulled in through core's WebDAV client), which Chrome refuses in content scripts. The minifier now writes all non-ASCII characters as `\u` escapes (`format.ascii_only`), so the bundles are plain ASCII. Firefox wasn't affected
  * Popup: hovering an entry's icon now also shows the site a click opens ("Open <url>"), like hovering its name already did
- * New welcome page for the Codekunde fork, in English and Dutch: what the extension is, that it needs the desktop app (download link), how to connect, and the support address. It replaces upstream's "Welcome to V3" page and has a new ID, so existing users see it once too. The Dutch page no longer repeats its second paragraph
+ * New welcome page for the CodeKunde fork, in English and Dutch: what the extension is, that it needs the desktop app (download link), how to connect, and the support address. It replaces upstream's "Welcome to V3" page and has a new ID, so existing users see it once too. The Dutch page no longer repeats its second paragraph
  * Merged the v3.3.0 release (the fork's identity and Firefox add-on ID, OTP search and copy, SSO badge, #473/#474/#485/#486/#488/#495/#499) into `master`; it had only been on its release branch. Dutch translations added for the strings v3.3.0 brought in (OTP search and copy, SSO badge, copy buttons, the desktop connection errors)
  * Popup, OTPs tab: OTPs for the current site come first, under a "This site" heading, with everything else under "Other OTPs" (no headings when there's only one group), like the Entries tab already does
  * Popup: clicking an entry's icon opens its details (tooltip "Show entry properties"), replacing the separate "i" button, which frees room on the row. Clicking the rest of the row still opens the site
@@ -47,7 +48,7 @@ The first release of the CodeKunde fork. It replaces 3.3.0.
  * Store listing assets for the Chrome and Edge submissions: `scripts/store-screenshots.py` turns the README screenshots into 1280x800 store images (into `release/screenshots/`, needs Pillow), and `images/promo-tile-440x280.png` is the small promo tile
 
 ## v3.3.0
-_2026-09-17 - Codekunde fork - first Codekunde release_
+_2026-09-17 - CodeKunde fork - first CodeKunde release_
 
  * ([#226](https://github.com/buttercup/buttercup-browser-extension/issues/226)) The injected launch button no longer covers an existing button on the page (partial fix: the false-positive field detection behind it is still open)
  * Firefox: declared `data_collection_permissions: none` in the manifest, now required by addons.mozilla.org for new listings

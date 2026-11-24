@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
 
-    "name": "Buttercup (Codekunde)",
-    "description": "Browser extension for Buttercup, the secure and easy-to-use password manager. Independent fork maintained by Codekunde.",
+    "name": "Buttercup (CodeKunde)",
+    "description": "Browser extension for Buttercup, the secure and easy-to-use password manager. Independent fork maintained by CodeKunde.",
     "version": "0.0.0",
     "homepage_url": "https://github.com/buttercup-fork/buttercup-browser-extension",
 
@@ -18,7 +18,7 @@
     },
 
     "action": {
-        "default_title": "Buttercup (Codekunde)",
+        "default_title": "Buttercup (CodeKunde)",
         "default_icon": "manifest-res/buttercup-256.png",
         "default_popup": "/popup.html#/"
     },

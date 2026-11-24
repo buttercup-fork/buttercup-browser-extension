@@ -1,9 +1,9 @@
-# Codekunde fork — maintenance notes
+# CodeKunde fork — maintenance notes
 
 This repository is an independent, hard fork of the archived
 [buttercup/buttercup-browser-extension](https://github.com/buttercup/buttercup-browser-extension).
-Codekunde maintains it going forward: all releases, version tags and store
-listings originate from Codekunde and are **not** continuations of the upstream
+CodeKunde maintains it going forward: all releases, version tags and store
+listings originate from CodeKunde and are **not** continuations of the upstream
 project's releases.
 
 ## Privacy design principle
@@ -13,7 +13,7 @@ other per-entry data — is ever routed through a third-party service, even for
 purely cosmetic features.** Decided 2026-09-17 while fixing entry favicons:
 the original approach (`icon.buttercup.pw`, an upstream favicon-lookup proxy;
 also considered a public API like Google's `s2/favicons`, and a
-Codekunde-hosted replacement) would each leak the list of services a user has
+CodeKunde-hosted replacement) would each leak the list of services a user has
 stored credentials for to whoever runs that lookup. `PRIVACY_POLICY.md`
 commits to "as little information as possible being handled by the
 application" — that promise only means something if it also holds for small,
@@ -29,7 +29,7 @@ routing through any intermediary, self-hosted or not.
 
 | Field | Value | Where |
 | --- | --- | --- |
-| Display name | `Buttercup (Codekunde)` | `resources/manifest.v2.json`, `resources/manifest.v3.json` |
+| Display name | `Buttercup (CodeKunde)` | `resources/manifest.v2.json`, `resources/manifest.v3.json` |
 | Homepage | `https://github.com/buttercup-fork/buttercup-browser-extension` | both manifests |
 | Firefox add-on ID | `{245ac273-f695-41d0-836f-ffe171c92cce}` | `resources/manifest.v2.json` → `browser_specific_settings.gecko.id` |
 
