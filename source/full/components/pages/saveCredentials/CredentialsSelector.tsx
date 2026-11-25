@@ -95,7 +95,7 @@ export function CredentialsSelector(props: CredentialsSelectorProps) {
                         <CredentialsHeading>
                             <CredentialsIcon
                                 domain={credentialDomains[ind]}
-                                type={EntryType.Website}
+                                type={EntryType.Login}
                             />
                             <span>{cred.title}</span>
                         </CredentialsHeading>

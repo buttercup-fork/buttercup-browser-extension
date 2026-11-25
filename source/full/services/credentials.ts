@@ -1,6 +1,6 @@
 import { Layerr } from "layerr";
-import { EntryType } from "buttercup";
 import { sendBackgroundMessage } from "../../shared/services/messaging.js";
+import { SAVED_ENTRY_TYPE, savedEntryProperties } from "../../shared/library/savedEntry.js";
 import { BackgroundMessageType, SavedCredentials, UsedCredentials } from "../types.js";
 
 export async function clearSavedCredentials(id: string): Promise<void> {
@@ -28,13 +28,8 @@ export async function saveCredentialsToEntry(credentials: SavedCredentials): Pro
         sourceID: credentials.sourceID,
         groupID: credentials.groupID,
         entryID: credentials.entryID ?? undefined,
-        entryProperties: {
-            password: credentials.password,
-            title: credentials.title,
-            url: credentials.url,
-            username: credentials.username
-        },
-        entryType: EntryType.Website,
+        entryProperties: savedEntryProperties(credentials),
+        entryType: SAVED_ENTRY_TYPE,
         type: BackgroundMessageType.SaveCredentialsToVault
     });
 }

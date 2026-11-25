@@ -175,7 +175,7 @@ export function SaveDialogPage() {
                             <CredentialsHeading>
                                 <CredentialsIcon
                                     domain={extractDomain(credentials.value.url)}
-                                    type={EntryType.Website}
+                                    type={EntryType.Login}
                                 />
                                 <span>{credentials.value.title}</span>
                             </CredentialsHeading>
