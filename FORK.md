@@ -43,12 +43,15 @@ reused here. The AMO listing is a brand-new listing under the ID above.
 - **Firefox AMO**: **published** (submitted 2026-09-17, approved by 2026-09-20)
   at https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/ under
   the fork's `gecko.id`. Manifest declares
-  `data_collection_permissions: {required: ["none"]}`.
-- **Chrome Web Store / Edge Add-ons**: not yet submitted. New listings
-  required. The upstream Chrome item (`heflipieckodmcppbnembejjmabajjjj`) is
-  not ours.
-- Update the README badges (still pointing at upstream store items) once the
-  remaining listings exist.
+  `data_collection_permissions: {required: ["none"]}`. 4.0.1 live by
+  2026-11-25.
+- **Chrome Web Store**: **published** 2026-11-24 (4.0.0; 4.0.1 live by
+  2026-11-26) at
+  https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb,
+  a new listing. The upstream Chrome item (`heflipieckodmcppbnembejjmabajjjj`)
+  is not ours.
+- **Edge Add-ons**: no listing. Edge and Brave install the Chrome Web Store
+  version.
 - **Support/contact email**: `buttercup@codekunde.net` (owner, 2026-11-16;
   was `support@codekunde.net` from 2026-09-17) — use it for everything
   Buttercup: the public support-contact address on each store listing, the

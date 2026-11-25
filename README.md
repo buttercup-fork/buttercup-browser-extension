@@ -9,7 +9,7 @@
 # Buttercup Browser Extension
 Buttercup credentials manager extension for the browser.
 
-**3.0.0 / 4.0.0 (2026-11-24) fix security problems in the original Buttercup apps.** What to do: [release notes](https://github.com/buttercup-fork/buttercup-desktop/releases/tag/v3.0.0). Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/) (4.0.1 on Firefox).
+**3.0.0 / 4.0.0 (2026-11-24) fix security problems in the original Buttercup apps.** What to do: [release notes](https://github.com/buttercup-fork/buttercup-desktop/releases/tag/v3.0.0). Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/) (4.0.1 in both).
 
 <img src="images/b-b-e-entry.png" alt="CodeKunde's Buttercup browser extension - entries list" width="400" />
 
