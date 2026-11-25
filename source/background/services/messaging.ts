@@ -1,5 +1,5 @@
 import { Layerr } from "layerr";
-import { EntryType, EntryURLType, VaultSourceID, VaultSourceStatus, getEntryURLs } from "buttercup";
+import { EntryURLType, VaultSourceID, VaultSourceStatus, getEntryURLs } from "buttercup";
 import { getExtensionAPI } from "../../shared/extension.js";
 import {
     authenticateBrowserAccess,
@@ -51,6 +51,7 @@ import { isMessageAllowedForSender, mayReadSavedLogin, type SenderKind } from ".
 import type { CaptureRule } from "../library/savedLogins.js";
 import { otpURIToDigits } from "../../shared/library/otp.js";
 import { formatURL } from "../../shared/library/url.js";
+import { SAVED_ENTRY_TYPE } from "../../shared/library/savedEntry.js";
 
 interface SenderFrame {
     documentId?: string;
@@ -442,7 +443,7 @@ async function handleMessage(
             break;
         }
         case BackgroundMessageType.SaveCredentialsToVault: {
-            const { sourceID, groupID, entryID = null, entryProperties, entryType = EntryType.Website } = msg;
+            const { sourceID, groupID, entryID = null, entryProperties, entryType = SAVED_ENTRY_TYPE } = msg;
             if (!sourceID) {
                 throw new Error("No source ID provided");
             }

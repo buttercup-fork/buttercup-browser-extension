@@ -1,5 +1,9 @@
 # Buttercup browser extension changelog
 
+## Unreleased
+
+ * **Changed**: a login saved from a page becomes a **Login** entry with the page's address in its URL field, instead of a **Website** entry. Login and Website differed only in that field, and Buttercup Desktop now offers only Login. The address is kept with any Desktop version, so the entry is still offered on that site; Desktop 3.0.0 shows it as a custom field named `url`. Website entries already in a vault work as before and show the Login icon (B-811)
+
 ## v4.0.1 (CodeKunde fork, 2026-11-24)
 
  * **Changed**: the extension's name, description, toolbar button title and welcome page now spell the fork's name "CodeKunde" (they said "Codekunde")

@@ -5,7 +5,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 import { DEFAULT_ENTRY_TYPE, EntryType } from "buttercup";
 import ICON_LOGIN from "../../../resources/entry-types/login.png";
-import ICON_WEBSITE from "../../../resources/entry-types/website.png";
 import ICON_NOTE from "../../../resources/entry-types/note.png";
 import ICON_SSH from "../../../resources/entry-types/ssh.png";
 import ICON_CREDITCARD from "../../../resources/entry-types/credit-card.png";
@@ -16,7 +15,8 @@ const DYNAMIC_STATE_LOADING = 0;
 const HOSTNAME = /^[a-z0-9-]+(\.[a-z0-9-]+)*$/i;
 const ICON_TYPES = {
     [EntryType.Login]: ICON_LOGIN,
-    [EntryType.Website]: ICON_WEBSITE,
+    // A stored Website entry shows as a Login (B-811)
+    [EntryType.Website]: ICON_LOGIN,
     [EntryType.SSHKey]: ICON_SSH,
     [EntryType.Note]: ICON_NOTE,
     [EntryType.CreditCard]: ICON_CREDITCARD
