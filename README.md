@@ -9,7 +9,9 @@
 # Buttercup Browser Extension
 Buttercup credentials manager extension for the browser.
 
-<img src="images/b-b-e-entry.png" alt="Codekunde's Buttercup browser extension - entries list" width="400" />
+**3.0.0 / 4.0.0 (2026-11-24) fix security problems in the original Buttercup apps.** What to do: [release notes](https://github.com/buttercup-fork/buttercup-desktop/releases/tag/v3.0.0). Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/) (4.0.1 on Firefox).
+
+<img src="images/b-b-e-entry.png" alt="CodeKunde's Buttercup browser extension - entries list" width="400" />
 
 [![Buttercup](images/buttercup-slim.svg)](https://buttercup.codekunde.net) [![Tests status](https://github.com/buttercup-fork/buttercup-browser-extension/actions/workflows/test.yml/badge.svg)](https://github.com/buttercup-fork/buttercup-browser-extension/actions/workflows/test.yml)
 
@@ -17,36 +19,36 @@ Buttercup credentials manager extension for the browser.
 
 ⚠️ **Project Closure (upstream)** ⚠️
 
-The original Buttercup project has come to an end, and its repositories are archived. This notice is kept here for context since this fork's code and history originate from that project; it does **not** apply to this repository, which Codekunde actively maintains (see "About this fork" below). Please do not create issues or PRs on the archived **upstream** repositories - they will unfortunately be ignored. Discussion can be found [here](https://github.com/buttercup/buttercup-desktop/discussions/1395), and explanation [here](https://gist.github.com/perry-mitchell/43ebfcec4d874b77a704be1d4f2262e6).
+The original Buttercup project has come to an end, and its repositories are archived. This notice is kept here for context since this fork's code and history originate from that project; it does **not** apply to this repository, which CodeKunde actively maintains (see "About this fork" below). Please do not create issues or PRs on the archived **upstream** repositories - they will unfortunately be ignored. Discussion can be found [here](https://github.com/buttercup/buttercup-desktop/discussions/1395), and explanation [here](https://gist.github.com/perry-mitchell/43ebfcec4d874b77a704be1d4f2262e6).
 
 ---
 
 ℹ️ **About this fork**
 
-This is an independent fork of the original [Buttercup browser extension](https://github.com/buttercup/buttercup-browser-extension), archived by its maintainers, now maintained by **Codekunde** to rebuild, modernize and keep the extension working alongside our [buttercup-desktop fork](https://github.com/buttercup-fork/buttercup-desktop).
+This is an independent fork of the original [Buttercup browser extension](https://github.com/buttercup/buttercup-browser-extension), archived by its maintainers, now maintained by **CodeKunde** to rebuild, modernize and keep the extension working alongside our [buttercup-desktop fork](https://github.com/buttercup-fork/buttercup-desktop).
 
 This fork is not affiliated with, endorsed by, or supported by the original Buttercup maintainers. It has not yet undergone an independent security audit (this line will be removed once/if one happens).
 
-Releases, version tags and (eventual) store listings originate from Codekunde and are not continuations of the upstream project's releases. See [FORK.md](FORK.md) for maintenance notes: extension identity, the self-generated Firefox add-on ID, store-listing status and dependency strategy. **Firefox:** [Buttercup (Codekunde) on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/). **There are no Codekunde Chrome/Edge store listings yet** — on those browsers the extension is currently installed as an unpacked/development build only (see [Development](#development) below).
+Releases, version tags and store listings originate from CodeKunde and are not continuations of the upstream project's releases. See [FORK.md](FORK.md) for maintenance notes: extension identity, the self-generated Firefox add-on ID, store-listing status and dependency strategy. **Chrome:** [Buttercup (CodeKunde) on the Chrome Web Store](https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb). **Firefox:** [Buttercup (CodeKunde) on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/). There is no Edge store listing (see [Development](#development) below to build and load the extension yourself).
 
 Questions or support requests for this fork: **buttercup@codekunde.net**.
 
 ---
 
 ## About
-This browser extension allows users to interface with password archives authored by the [Buttercup password manager](https://github.com/buttercup-pw/buttercup) (it _requires_ v2.26 and later of the desktop application to be installed to function).
+This browser extension allows users to interface with password archives authored by the [Buttercup password manager](https://github.com/buttercup-pw/buttercup) (it _requires_ the desktop application to be installed to function: use [Buttercup Desktop 3.0.0](https://github.com/buttercup-fork/buttercup-desktop/releases/tag/v3.0.0) or later).
 
 The extension makes secured requests to the desktop application for information within its unlocked vaults, and makes those credentials available within the browser. It is also able to save new logins from the browser extension as they're recognised. Besides a username and password, the extension can also enter OTP codes when required.
 
-<img src="images/b-b-e-otp.png" alt="Codekunde's Buttercup browser extension - OTP list" width="400" />
+<img src="images/b-b-e-otp.png" alt="CodeKunde's Buttercup browser extension - OTP list" width="400" />
 
 ### Forms & Logins
 
-Buttercup for Browsers auto-detects some login forms and login inputs, allowing the user to auto-fill them at their discretion. This extension uses [Locust](https://github.com/buttercup/locust) under the hood to **detect forms and inputs**. Codekunde maintains its own fork at [buttercup-fork/locust](https://github.com/buttercup-fork/locust), which the extension installs straight from GitHub.
+Buttercup for Browsers auto-detects some login forms and login inputs, allowing the user to auto-fill them at their discretion. This extension uses [Locust](https://github.com/buttercup/locust) under the hood to **detect forms and inputs**. CodeKunde maintains its own fork at [buttercup-fork/locust](https://github.com/buttercup-fork/locust), which the extension installs straight from GitHub.
 
 ### Supported browsers
 
-Chrome, Firefox, Edge (version 79+) and Brave (Chromium-based, loads the same build as Chrome) are supported. Firefox users can install from the [Firefox Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/). There is no published store listing for this fork yet on Chrome, Edge or Brave — see [Development](#development) below for building and loading the extension yourself.
+Chrome, Firefox, Edge (version 79+) and Brave (Chromium-based, loads the same build as Chrome) are supported. Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb) or the [Firefox Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/). There is no store listing for Edge — see [Development](#development) below for building and loading the extension yourself.
 
 Other browsers will be supported in order of request/popularity.
 
