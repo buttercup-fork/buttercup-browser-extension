@@ -77,7 +77,7 @@
             "desktop-connection-forbidden": "De desktop-app heeft deze verbinding geweigerd (403 Forbidden). Probeer \"Reset toepassinggegevens\" in Instellingen en maak daarna opnieuw verbinding. Helpt dat niet, controleer dan of de desktop-app en de extensie allebei up-to-date zijn.",
             "desktop-connection-not-authorised": "Desktop verbinding is niet geautoriseerd",
             "desktop-request-failed": "Desktop verzoek mislukt",
-            "desktop-unreachable": "Kan de Buttercup desktop-app niet bereiken. Controleer of de app draait, of browsertoegang aanstaat in de instellingen, en of geen firewall lokale verbindingen blokkeert."
+            "desktop-unreachable": "Kan de Buttercup desktop-app niet bereiken. Controleer of de app draait en of browsertoegang aanstaat (menu: Verbinding → Activeer browsertoegang), en of geen firewall lokale verbindingen blokkeert."
         },
         "desktop": {
             "connection-check-failed": "Controleren desktop verbinding mislukt: {{message}}",

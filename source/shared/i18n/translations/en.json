@@ -77,7 +77,7 @@
             "desktop-connection-forbidden": "The desktop app rejected this connection (403 Forbidden). Try \"Reset Application Data\" in Settings, then reconnect. If that doesn't help, check that the desktop app and extension are both up to date.",
             "desktop-connection-not-authorised": "Desktop connection has not been authorised",
             "desktop-request-failed": "Desktop request failed",
-            "desktop-unreachable": "Could not reach the Buttercup desktop app. Make sure it's running, that browser access is enabled in its settings, and that no firewall is blocking local connections."
+            "desktop-unreachable": "Could not reach the Buttercup desktop app. Make sure it's running and that browser access is enabled (menu: Connection → Enable browser access), and that no firewall is blocking local connections."
         },
         "desktop": {
             "connection-check-failed": "Failed checking desktop connection: {{message}}",
