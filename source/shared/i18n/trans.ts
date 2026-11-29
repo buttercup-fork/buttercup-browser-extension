@@ -1,12 +1,14 @@
 import i18next, { TOptions } from "i18next";
 
 import en from "./translations/en.json";
+import fr from "./translations/fr.json";
 import nl from "./translations/nl.json";
 
 export const DEFAULT_LANGUAGE = "en";
 export const TRANSLATIONS = {
     en, // Keep as first item
     // All others sorted alphabetically:
+    fr,
     nl
 };
 
