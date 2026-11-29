@@ -77,7 +77,7 @@
             "desktop-connection-forbidden": "L'application de bureau a refusé cette connexion (403 Forbidden). Essayez « Réinitialiser les données et les paramètres de l'application » dans les paramètres, puis reconnectez-vous. Si le problème persiste, vérifiez que l'application de bureau et l'extension sont toutes deux à jour.",
             "desktop-connection-not-authorised": "La connexion à l'application de bureau n'a pas été autorisée",
             "desktop-request-failed": "Échec de la requête vers l'application de bureau",
-            "desktop-unreachable": "Impossible de joindre l'application Buttercup de bureau. Vérifiez qu'elle est bien lancée, que l'accès par navigateur est activé dans ses paramètres, et qu'aucun pare-feu ne bloque les connexions locales."
+            "desktop-unreachable": "Impossible de joindre l'application Buttercup de bureau. Vérifiez qu'elle est bien lancée et que l'accès par navigateur est activé (menu : Connexion → Activer l'accès par navigateur), et qu'aucun pare-feu ne bloque les connexions locales."
         },
         "desktop": {
             "connection-check-failed": "Échec de la vérification de la connexion : {{message}}",
