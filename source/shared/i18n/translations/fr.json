@@ -1,0 +1,347 @@
+{
+    "_": "Français (FR)",
+    "about": {
+        "attributions": "Attributions",
+        "info": {
+            "build-date": "Date de compilation",
+            "title": "Infos",
+            "version": "Version"
+        }
+    },
+    "attributions-page": {
+        "title": "Attributions"
+    },
+    "config": {
+        "default-hint": "(par défaut)",
+        "input-button-type": {
+            "innericon": "Petite icône intérieure",
+            "largebutton": "Grand bouton extérieur"
+        },
+        "reset-dialog": {
+            "cancel-button": "Annuler",
+            "confirm-button": "Réinitialiser",
+            "message": "Voulez-vous vraiment réinitialiser l'application ? Toutes les données en cache, les paramètres et les clés seront effacés."
+        },
+        "section": {
+            "advanced": "Paramètres avancés",
+            "forms": "Formulaires",
+            "logins": "Identifiants",
+            "privacy": "Confidentialité",
+            "theme": "Thème"
+        },
+        "setting": {
+            "entryIcons": "Récupérer les icônes dynamiques des entrées (anonyme)",
+            "manageDisabledDomains": "Gérer les domaines désactivés",
+            "reset": "Réinitialiser les données et les paramètres de l'application",
+            "reviewSavedLogins": "Vérifier les identifiants enregistrés",
+            "saveNewLogins": "Demander l'enregistrement des nouveaux identifiants",
+            "theme": "Thème",
+            "useSystemTheme": "Utiliser le thème du système"
+        }
+    },
+    "confirm-dialog": {
+        "cancel": "Annuler",
+        "confirm-default": "Confirmer"
+    },
+    "connect-page": {
+        "auth-error": "Échec de l'authentification : {{message}}",
+        "auth-success": "Connexion réussie",
+        "code-plc": "Code...",
+        "description": "Connectez l'extension Buttercup à l'application Buttercup de bureau afin d'utiliser vos coffres-forts et vos entrées pour accéder facilement à vos comptes en ligne.",
+        "instruction": "L'application de bureau aurait dû s'afficher. Si ce n'est pas le cas, fermez cette page et réessayez. Assurez-vous d'abord d'avoir ouvert l'application de bureau. Attendez qu'un code d'autorisation s'affiche dans l'application de bureau, puis saisissez-le ici :",
+        "title": "Connecter l'application de bureau"
+    },
+    "disabled-domains-page": {
+        "delete-dialog": {
+            "confirm": "Supprimer le domaine",
+            "description": "Retirer le domaine désactivé afin que les nouveaux identifiants proposent d'enregistrer les accès : <strong>{{domain}}</strong>",
+            "title": "Retirer le domaine désactivé"
+        },
+        "description": "Gérez les domaines pour lesquels l'invite d'enregistrement des accès ne doit <i>pas</i> s'afficher après une connexion.",
+        "disabled-domains": {
+            "heading": "Domaines actuellement désactivés"
+        },
+        "table": {
+            "action": {
+                "delete": "Retirer le domaine désactivé"
+            },
+            "action-heading": "Action",
+            "domain-heading": "Domaine",
+            "empty-description": "Les domaines désactivés apparaîtront ici après avoir cliqué sur « Désactiver » dans la boîte de dialogue d'enregistrement des accès, suite à une connexion sur un site.",
+            "empty-title": "Aucun domaine désactivé"
+        },
+        "title": "Domaines désactivés"
+    },
+    "error": {
+        "code": {
+            "desktop-connection-forbidden": "L'application de bureau a refusé cette connexion (403 Forbidden). Essayez « Réinitialiser les données et les paramètres de l'application » dans les paramètres, puis reconnectez-vous. Si le problème persiste, vérifiez que l'application de bureau et l'extension sont toutes deux à jour.",
+            "desktop-connection-not-authorised": "La connexion à l'application de bureau n'a pas été autorisée",
+            "desktop-request-failed": "Échec de la requête vers l'application de bureau",
+            "desktop-unreachable": "Impossible de joindre l'application Buttercup de bureau. Vérifiez qu'elle est bien lancée, que l'accès par navigateur est activé dans ses paramètres, et qu'aucun pare-feu ne bloque les connexions locales."
+        },
+        "desktop": {
+            "connection-check-failed": "Échec de la vérification de la connexion : {{message}}",
+            "otps-fetch-failed": "Échec de la récupération des codes OTP : {{message}}",
+            "search-failed": "Échec de la recherche d'entrées : {{message}}",
+            "sources-fetch-failed": "Échec de la récupération des coffres-forts : {{message}}"
+        },
+        "fatal-boundary": "Une erreur fatale est survenue - nous sommes désolés que cela se produise. Consultez les détails ci-dessous, ils aideront peut-être à diagnostiquer le problème :",
+        "generic": "Échec de l'action demandée : {{message}}",
+        "otp-generate": "Échec de la génération d'un code OTP pour une URI OTP : {{message}}",
+        "reset": "Échec de la réinitialisation des paramètres de l'application : {{message}}"
+    },
+    "form": {
+        "invalid": {
+            "required-non-empty": "Invalide : une valeur est requise (ne peut pas être vide)"
+        },
+        "required": "(obligatoire)"
+    },
+    "notifications": {
+        "page": {
+            "welcome": {
+                "line-1": "Merci d'avoir installé l'<strong>extension Buttercup pour navigateur, édition CodeKunde</strong>. Il s'agit d'un fork maintenu de l'extension Buttercup open-source, que ses auteurs originaux ne développent plus. Elle remplit vos identifiants et en enregistre de nouveaux, en utilisant les coffres-forts de votre application Buttercup de bureau.",
+                "line-2": "<strong>L'extension a besoin de l'application Buttercup de bureau</strong>, installée et lancée, au moins en arrière-plan. Vos coffres-forts restent dans l'application de bureau : l'extension lui parle via une connexion chiffrée sur votre propre ordinateur, et ne garde jamais de copie de vos coffres-forts. Téléchargez la dernière version de l'application de bureau sur <a href='https://buttercup.codekunde.net/'>buttercup.codekunde.net</a>.",
+                "line-3": "Pour vous connecter : dans l'application de bureau, choisissez <strong>Connexion → Activer l'accès par navigateur</strong>. Puis cliquez sur <strong>Connecter</strong> dans la fenêtre contextuelle de cette extension et saisissez le code affiché par l'application de bureau.",
+                "line-4": "Des questions ou des problèmes ? Écrivez à <a href='mailto:buttercup@codekunde.net'>buttercup@codekunde.net</a>.",
+                "signature": "L'équipe CodeKunde",
+                "title": "Bienvenue dans Buttercup (CodeKunde)"
+            }
+        },
+        "title": "Notifications"
+    },
+    "popup": {
+        "all-locked": {
+            "description": "Tous les coffres-forts sont actuellement verrouillés.",
+            "title": "Aucun coffre-fort déverrouillé"
+        },
+        "connection": {
+            "check-error": {
+                "description": "Impossible d'établir une connexion avec l'application de bureau. Vérifiez qu'elle est ouverte ou envisagez de vous réauthentifier.",
+                "title": "Échec de la connexion"
+            },
+            "open-error": "Échec du démarrage de la connexion : {{message}}",
+            "reauth-error": "Échec de la réauthentification : {{message}}"
+        },
+        "entries": {
+            "auto-login": {
+                "tooltip": "Ouvrir l'URL de l'entrée et se connecter automatiquement"
+            },
+            "click": {
+                "no-url-available": "Aucune URL disponible pour cette entrée",
+                "open-error": "Impossible d'ouvrir la page pour l'entrée : {{message}}",
+                "open-tooltip": "Ouvrir {{url}}",
+                "recent-set-error": "Échec de l'enregistrement de l'entrée récente : {{message}}"
+            },
+            "copy": {
+                "otp-tooltip": "Copier le code OTP",
+                "password-tooltip": "Copier le mot de passe",
+                "username-tooltip": "Copier le nom d'utilisateur"
+            },
+            "info": {
+                "copy-error": "Échec de la copie de la valeur : {{message}}",
+                "copy-success": "{{property}} copié",
+                "copy-tooltip": "Copier dans le presse-papiers",
+                "open-error": "Impossible d'ouvrir la page : {{message}}",
+                "open-tooltip": "Ouvrir dans un nouvel onglet",
+                "tooltip": "Afficher les propriétés de l'entrée"
+            },
+            "otp": {
+                "code-error": "ERREUR",
+                "label-error": "Élément OTP invalide"
+            },
+            "search": {
+                "button": "Rechercher des entrées",
+                "placeholder": "Rechercher..."
+            },
+            "sso": {
+                "badge-generic": "SSO",
+                "tooltip-generic": "Se connecte via un compte tiers - aucun mot de passe n'est enregistré",
+                "tooltip-provider": "Se connecte via {{provider}} - aucun mot de passe n'est enregistré"
+            }
+        },
+        "no-entries": {
+            "description": "Aucune entrée disponible - les éléments récents et les résultats pour l'onglet actuel s'afficheront ici.",
+            "title": "Aucune entrée"
+        },
+        "no-otps": {
+            "description": "Aucune entrée OTP trouvée dans les coffres-forts déverrouillés.",
+            "title": "Aucune entrée OTP"
+        },
+        "otps": {
+            "click": {
+                "no-url-available": "Aucune URL disponible pour ce code OTP",
+                "open-error": "Impossible d'ouvrir la page pour l'OTP : {{message}}"
+            },
+            "copy": {
+                "error": "Échec de la copie du code OTP : {{message}}",
+                "success": "Code OTP copié",
+                "tooltip": "Copier le code"
+            },
+            "no-search-results": {
+                "description": "Aucun code OTP ne correspond à votre recherche",
+                "title": "Aucun résultat"
+            },
+            "search": {
+                "button": "Rechercher des codes OTP",
+                "placeholder": "Rechercher..."
+            },
+            "sections": {
+                "other": "Autres codes OTP",
+                "site": "Pour ce site"
+            }
+        },
+        "tab": {
+            "about": {
+                "title": "À propos"
+            },
+            "entries": {
+                "title": "Entrées"
+            },
+            "otps": {
+                "title": "Codes à usage unique (OTP)"
+            },
+            "settings": {
+                "title": "Paramètres"
+            },
+            "vaults": {
+                "title": "Coffres-forts"
+            }
+        },
+        "vault": {
+            "lock": "Verrouiller le coffre-fort",
+            "locking": {
+                "error": "Échec du verrouillage du coffre-fort : {{message}}",
+                "success": "Coffre-fort verrouillé : {{vault}}"
+            },
+            "remove": "Retirer le coffre-fort",
+            "remove-dialog": {
+                "cancel-button": "Annuler",
+                "confirm-button": "Retirer",
+                "message": "Voulez-vous vraiment retirer le coffre-fort « {{vault}} » ?"
+            },
+            "removing": {
+                "description": "Le coffre-fort est en cours de retrait...",
+                "error": "Échec du retrait : {{message}}",
+                "success": "Retiré avec succès : {{vault}}",
+                "title": "Retrait"
+            },
+            "state-pending": "État du coffre-fort en attente",
+            "unlock": "Déverrouiller le coffre-fort",
+            "unlock-dialog": {
+                "cancel-button": "Annuler",
+                "password-label": "Mot de passe du coffre-fort",
+                "title": "Déverrouiller {{title}}",
+                "unlock-button": "Déverrouiller"
+            },
+            "unlocking": {
+                "description": "Le coffre-fort est en cours de déverrouillage...",
+                "error": "Échec du déverrouillage du coffre-fort : {{message}}",
+                "invalid-password": "Le mot de passe est invalide",
+                "success": "Déverrouillé avec succès : {{vault}}",
+                "title": "Déverrouillage"
+            }
+        },
+        "vaults": {
+            "controls": {
+                "add-vault": "Ajouter un coffre-fort",
+                "lock-vaults": "Verrouiller tous les coffres-forts"
+            },
+            "empty": {
+                "description": "Aucun coffre-fort n'a encore été ajouté à votre application de bureau.",
+                "title": "Aucun coffre-fort"
+            },
+            "no-connection": {
+                "action-text": "Connecter",
+                "description": "Vous n'êtes pas encore connecté à l'application de bureau.",
+                "title": "Non connecté"
+            }
+        }
+    },
+    "save-credentials-dialog": {
+        "close-button": "Fermer",
+        "credentials-fetch-error": "Échec de la récupération des accès : {{message}}",
+        "description": "Un ou plusieurs identifiants ont été enregistrés et sont prêts à être sauvegardés dans votre coffre-fort.",
+        "disable-button": "Désactiver",
+        "disable-confirm-button": "Confirmer la désactivation",
+        "error-description": "Nous n'avons pas pu récupérer les détails souhaités, désolé.",
+        "error-title": "Oups...",
+        "last-login-heading": "Dernière connexion",
+        "title": "Enregistrer l'identifiant",
+        "view-button": "Afficher"
+    },
+    "save-credentials-page": {
+        "credentials-saver": {
+            "create-new": {
+                "heading": "Détails de la nouvelle entrée",
+                "label": {
+                    "password": "Mot de passe",
+                    "title": "Titre",
+                    "url": "URL",
+                    "username": "Nom d'utilisateur"
+                },
+                "loader": {
+                    "description": "Récupération des coffres-forts et de leur contenu...",
+                    "title": "Coffres-forts"
+                },
+                "password": {
+                    "hide": "Masquer le mot de passe",
+                    "show": "Afficher le mot de passe"
+                },
+                "placeholder": {
+                    "title": "Titre de la nouvelle entrée",
+                    "url": "URL de la nouvelle entrée",
+                    "username": "Nom d'utilisateur de la nouvelle entrée"
+                },
+                "save": "Enregistrer la nouvelle entrée",
+                "tab": "Créer une nouvelle entrée"
+            },
+            "heading": "Enregistrer l'identifiant",
+            "no-vaults": {
+                "description": "Aucun coffre-fort n'est actuellement disponible. Ajoutez un coffre-fort ou déverrouillez-en.",
+                "title": "Aucun coffre-fort disponible"
+            },
+            "update-existing": {
+                "tab": "Mettre à jour une entrée existante"
+            }
+        },
+        "description": "Enregistrez les identifiants détectés dans un coffre-fort connecté. Pensez d'abord à déverrouiller le coffre-fort de destination dans l'application de bureau.",
+        "detected-logins": {
+            "heading": "Identifiants détectés"
+        },
+        "save-error": "Échec de l'enregistrement de l'entrée : {{message}}",
+        "save-success": "Entrée enregistrée avec succès : {{title}}",
+        "title": "Enregistrer les identifiants"
+    },
+    "theme": {
+        "dark": "Sombre",
+        "light": "Clair"
+    },
+    "vault-state": {
+        "locked": "Verrouillé",
+        "pending": "En attente",
+        "unlocked": "Déverrouillé"
+    },
+    "vault-type": {
+        "dropbox": {
+            "add-error": "Échec de l'ajout du coffre-fort Dropbox",
+            "configure-btn": "S'authentifier",
+            "description": "Hébergez votre coffre-fort dans votre compte de stockage cloud Dropbox, afin d'y accéder depuis n'importe lequel de vos appareils. Vous devez posséder un compte Dropbox pour utiliser ce type de coffre-fort.",
+            "title": "Dropbox"
+        },
+        "googledrive": {
+            "configure-btn": "S'authentifier",
+            "description": "Hébergez votre coffre-fort dans votre stockage cloud Google Drive, afin d'y accéder depuis n'importe lequel de vos appareils. Vous devez posséder un compte Google pour utiliser ce type de coffre-fort.",
+            "title": "Google Drive"
+        },
+        "localfile": {
+            "configure-btn": "Connecter",
+            "description": "Utilisez l'application Buttercup de bureau pour accéder aux fichiers locaux de votre ordinateur. L'application de bureau doit être installée et lancée.",
+            "title": "Fichier local"
+        },
+        "webdav": {
+            "configure-btn": "Configurer",
+            "description": "Utilisez le protocole DAV proposé par certains services pour stocker votre coffre-fort. Les fournisseurs de stockage cloud auto-hébergés comme Nextcloud et ownCloud prennent en charge ce protocole, ce qui vous permet d'accéder à votre coffre-fort depuis n'importe lequel de vos appareils.",
+            "title": "WebDAV"
+        }
+    }
+}

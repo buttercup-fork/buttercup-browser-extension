@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import i18next from "i18next";
 import { deleteDomainDescriptionHTML } from "../source/shared/library/disabledDomainsText.ts";
 
-const LANGUAGES = ["en", "nl"];
+const LANGUAGES = ["en", "fr", "nl"];
 
 function loadTranslation(lang) {
     return JSON.parse(
