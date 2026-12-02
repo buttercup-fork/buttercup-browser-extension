@@ -7,18 +7,24 @@
 </h1>
 
 # Buttercup Browser Extension
-Buttercup credentials manager extension for the browser.
 
-**3.0.0 / 4.0.0 (2026-11-24) fix security problems in the original Buttercup apps.** What to do: [release notes](https://github.com/buttercup-fork/buttercup-desktop/releases/tag/v3.0.0). Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/) (4.0.1 in both).
+[![Buttercup](images/buttercup-slim.svg)](https://buttercup.codekunde.net) [![Tests status](https://github.com/buttercup-fork/buttercup-browser-extension/actions/workflows/test.yml/badge.svg)](https://github.com/buttercup-fork/buttercup-browser-extension/actions/workflows/test.yml)
+
+
+
+> [!IMPORTANT]
+> **3.0.0 / 4.0.0 (2026-11-24) fix security problems in the original Buttercup apps.** What to do: [release notes](https://github.com/buttercup-fork/buttercup-desktop/releases/tag/v3.0.0). Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/) (4.0.1 in both).
+
+
 
 <a href="https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb"><img src="images/chrome-web-store-badge.png" alt="Available in the Chrome Web Store" height="58" /></a>
 <a href="https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/"><img src="images/firefox-get-the-add-on.png" alt="Get the add-on for Firefox" height="58" /></a>
 
 <sub>Chrome Web Store is a trademark of Google LLC. Firefox is a trademark of the Mozilla Foundation.</sub>
 
-<img src="images/b-b-e-entry.png" alt="CodeKunde's Buttercup browser extension - entries list" width="350" />
+---
 
-[![Buttercup](images/buttercup-slim.svg)](https://buttercup.codekunde.net) [![Tests status](https://github.com/buttercup-fork/buttercup-browser-extension/actions/workflows/test.yml/badge.svg)](https://github.com/buttercup-fork/buttercup-browser-extension/actions/workflows/test.yml)
+<img src="images/b-b-e-entry.png" alt="CodeKunde's Buttercup browser extension - entries list" width="350" />
 
 ---
 
@@ -41,6 +47,7 @@ Questions or support requests for this fork: **buttercup@codekunde.net**.
 ---
 
 ## About
+
 This browser extension allows users to interface with password archives authored by the [Buttercup password manager](https://github.com/buttercup-pw/buttercup) (it _requires_ the desktop application to be installed to function: use [Buttercup Desktop 3.0.0](https://github.com/buttercup-fork/buttercup-desktop/releases/tag/v3.0.0) or later).
 
 The extension makes secured requests to the desktop application for information within its unlocked vaults, and makes those credentials available within the browser. It is also able to save new logins from the browser extension as they're recognised. Besides a username and password, the extension can also enter OTP codes when required.
@@ -85,16 +92,17 @@ You can **block** Buttercup from detecting forms and inputs by applying the attr
 
 Development of features and bugfixes is supported in the following environment:
 
- * NodeJS version 22 or greater
- * Windows, Linux or Mac
- * Tested in at least Chrome / Firefox
+* NodeJS version 22 or greater
+* Windows, Linux or Mac
+* Tested in at least Chrome / Firefox
 
 To set up your development environment:
- * Clone this repo
- * Ensure API keys are available (Google Drive)
- * Execute `npm install` inside the project directory
- * Run `npm run dev:chrome` or similar
- * Load the unpacked `dist` folder in your browser addons
+
+* Clone this repo
+* Ensure API keys are available (Google Drive)
+* Execute `npm install` inside the project directory
+* Run `npm run dev:chrome` or similar
+* Load the unpacked `dist` folder in your browser addons
 
 The `release:*` scripts (`npm run release`) still assume a POSIX shell (`zip`,
 `mv`) — run those from Git Bash / WSL on Windows. The `build:*` / `dev:*`
@@ -104,15 +112,15 @@ scripts work natively on any platform.
 
 Run the following to develop the extension:
 
- 1. Execute `npm run dev:chrome` to build and watch the project (to build production code, execute `npm run build`)
- 2. Go to [chrome://extensions](chrome://extensions) and enable _"Developer mode"_
- 3. Select the new button _"Load unpacked"_, then select the `./dist` directory built on step 1
+1. Execute `npm run dev:chrome` to build and watch the project (to build production code, execute `npm run build`)
+2. Go to [chrome://extensions](chrome://extensions) and enable _"Developer mode"_
+3. Select the new button _"Load unpacked"_, then select the `./dist` directory built on step 1
 
 #### Firefox
 
 Run the following to develop the extension:
 
- * Execute `npm run dev:firefox` to build and watch the project (to build production code, execute `npm run build:firefox`)
+* Execute `npm run dev:firefox` to build and watch the project (to build production code, execute `npm run build:firefox`)
 
 #### Releasing
 
