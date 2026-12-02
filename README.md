@@ -11,7 +11,12 @@ Buttercup credentials manager extension for the browser.
 
 **3.0.0 / 4.0.0 (2026-11-24) fix security problems in the original Buttercup apps.** What to do: [release notes](https://github.com/buttercup-fork/buttercup-desktop/releases/tag/v3.0.0). Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/) (4.0.1 in both).
 
-<img src="images/b-b-e-entry.png" alt="CodeKunde's Buttercup browser extension - entries list" width="400" />
+<a href="https://chromewebstore.google.com/detail/amdcpkkbhgnebjhmbfboefpijlajkffb"><img src="images/chrome-web-store-badge.png" alt="Available in the Chrome Web Store" height="58" /></a>
+<a href="https://addons.mozilla.org/en-US/firefox/addon/buttercup-codekunde/"><img src="images/firefox-get-the-add-on.png" alt="Get the add-on for Firefox" height="58" /></a>
+
+<sub>Chrome Web Store is a trademark of Google LLC. Firefox is a trademark of the Mozilla Foundation.</sub>
+
+<img src="images/b-b-e-entry.png" alt="CodeKunde's Buttercup browser extension - entries list" width="350" />
 
 [![Buttercup](images/buttercup-slim.svg)](https://buttercup.codekunde.net) [![Tests status](https://github.com/buttercup-fork/buttercup-browser-extension/actions/workflows/test.yml/badge.svg)](https://github.com/buttercup-fork/buttercup-browser-extension/actions/workflows/test.yml)
 
@@ -40,7 +45,7 @@ This browser extension allows users to interface with password archives authored
 
 The extension makes secured requests to the desktop application for information within its unlocked vaults, and makes those credentials available within the browser. It is also able to save new logins from the browser extension as they're recognised. Besides a username and password, the extension can also enter OTP codes when required.
 
-<img src="images/b-b-e-otp.png" alt="CodeKunde's Buttercup browser extension - OTP list" width="400" />
+<img src="images/b-b-e-otp.png" alt="CodeKunde's Buttercup browser extension - OTP list" width="350" />
 
 ### Forms & Logins
 
