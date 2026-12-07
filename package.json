@@ -49,7 +49,7 @@
     "login",
     "secure"
   ],
-  "author": "Perry Mitchell <perry@perrymitchell.net>",
+  "author": "Buttercup <buttercup@codekunde.net>",
   "license": "MIT",
   "engines": {
     "node": ">=22"
