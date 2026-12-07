@@ -54,10 +54,10 @@
     "disabled-domains-page": {
         "delete-dialog": {
             "confirm": "Supprimer le domaine",
-            "description": "Retirer le domaine désactivé afin que les nouveaux identifiants proposent d'enregistrer les accès : <strong>{{domain}}</strong>",
+            "description": "Retirer le domaine désactivé afin que les nouvelles connexions proposent d'enregistrer les identifiants : <strong>{{domain}}</strong>",
             "title": "Retirer le domaine désactivé"
         },
-        "description": "Gérez les domaines pour lesquels l'invite d'enregistrement des accès ne doit <i>pas</i> s'afficher après une connexion.",
+        "description": "Gérez les domaines pour lesquels l'invite d'enregistrement des identifiants ne doit <i>pas</i> s'afficher après une connexion.",
         "disabled-domains": {
             "heading": "Domaines actuellement désactivés"
         },
@@ -67,7 +67,7 @@
             },
             "action-heading": "Action",
             "domain-heading": "Domaine",
-            "empty-description": "Les domaines désactivés apparaîtront ici après avoir cliqué sur « Désactiver » dans la boîte de dialogue d'enregistrement des accès, suite à une connexion sur un site.",
+            "empty-description": "Les domaines désactivés apparaîtront ici après avoir cliqué sur « Désactiver » dans la boîte de dialogue d'enregistrement des identifiants, suite à une connexion sur un site.",
             "empty-title": "Aucun domaine désactivé"
         },
         "title": "Domaines désactivés"
@@ -77,7 +77,7 @@
             "desktop-connection-forbidden": "L'application de bureau a refusé cette connexion (403 Forbidden). Essayez « Réinitialiser les données et les paramètres de l'application » dans les paramètres, puis reconnectez-vous. Si le problème persiste, vérifiez que l'application de bureau et l'extension sont toutes deux à jour.",
             "desktop-connection-not-authorised": "La connexion à l'application de bureau n'a pas été autorisée",
             "desktop-request-failed": "Échec de la requête vers l'application de bureau",
-            "desktop-unreachable": "Impossible de joindre l'application Buttercup de bureau. Vérifiez qu'elle est bien lancée et que l'accès par navigateur est activé (menu : Connexion → Activer l'accès par navigateur), et qu'aucun pare-feu ne bloque les connexions locales."
+            "desktop-unreachable": "Impossible de joindre l'application Buttercup de bureau. Vérifiez qu'elle est bien lancée et que l'accès par navigateur est activé (dans l'application de bureau : Buttercup → Préférences → Connexion → Activer l'accès par navigateur), et qu'aucun pare-feu ne bloque les connexions locales."
         },
         "desktop": {
             "connection-check-failed": "Échec de la vérification de la connexion : {{message}}",
@@ -99,9 +99,9 @@
     "notifications": {
         "page": {
             "welcome": {
-                "line-1": "Merci d'avoir installé l'<strong>extension Buttercup pour navigateur, édition CodeKunde</strong>. Il s'agit d'un fork maintenu de l'extension Buttercup open-source, que ses auteurs originaux ne développent plus. Elle remplit vos identifiants et en enregistre de nouveaux, en utilisant les coffres-forts de votre application Buttercup de bureau.",
-                "line-2": "<strong>L'extension a besoin de l'application Buttercup de bureau</strong>, installée et lancée, au moins en arrière-plan. Vos coffres-forts restent dans l'application de bureau : l'extension lui parle via une connexion chiffrée sur votre propre ordinateur, et ne garde jamais de copie de vos coffres-forts. Téléchargez la dernière version de l'application de bureau sur <a href='https://buttercup.codekunde.net/'>buttercup.codekunde.net</a>.",
-                "line-3": "Pour vous connecter : dans l'application de bureau, choisissez <strong>Connexion → Activer l'accès par navigateur</strong>. Puis cliquez sur <strong>Connecter</strong> dans la fenêtre contextuelle de cette extension et saisissez le code affiché par l'application de bureau.",
+                "line-1": "Merci d'avoir installé l'<strong>extension Buttercup pour navigateur, édition CodeKunde</strong>. Il s'agit d'une version maintenue de l'extension Buttercup open-source, que ses auteurs originaux ne développent plus. Elle remplit vos identifiants et en enregistre de nouveaux, en utilisant les coffres-forts de votre application Buttercup de bureau.",
+                "line-2": "<strong>L'extension a besoin de l'application Buttercup de bureau</strong>, installée et lancée, au moins en arrière-plan. Vos coffres-forts restent dans l'application de bureau : l'extension communique avec elle via une connexion chiffrée sur votre propre ordinateur, et ne garde jamais de copie de vos coffres-forts. Téléchargez la dernière version de l'application de bureau sur <a href='https://buttercup.codekunde.net/'>buttercup.codekunde.net</a>.",
+                "line-3": "Pour vous connecter : dans l'application de bureau, ouvrez <strong>Buttercup → Préférences → Connexion</strong> et cochez <strong>Activer l'accès par navigateur</strong>. Puis cliquez sur <strong>Connecter</strong> dans la fenêtre contextuelle de cette extension et saisissez le code affiché par l'application de bureau.",
                 "line-4": "Des questions ou des problèmes ? Écrivez à <a href='mailto:buttercup@codekunde.net'>buttercup@codekunde.net</a>.",
                 "signature": "L'équipe CodeKunde",
                 "title": "Bienvenue dans Buttercup (CodeKunde)"
@@ -116,7 +116,7 @@
         },
         "connection": {
             "check-error": {
-                "description": "Impossible d'établir une connexion avec l'application de bureau. Vérifiez qu'elle est ouverte ou envisagez de vous réauthentifier.",
+                "description": "Impossible d'établir une connexion avec l'application de bureau. Vérifiez qu'elle est ouverte ou essayez de vous reconnecter.",
                 "title": "Échec de la connexion"
             },
             "open-error": "Échec du démarrage de la connexion : {{message}}",
@@ -139,7 +139,7 @@
             },
             "info": {
                 "copy-error": "Échec de la copie de la valeur : {{message}}",
-                "copy-success": "{{property}} copié",
+                "copy-success": "Copié : {{property}}",
                 "copy-tooltip": "Copier dans le presse-papiers",
                 "open-error": "Impossible d'ouvrir la page : {{message}}",
                 "open-tooltip": "Ouvrir dans un nouvel onglet",
@@ -170,7 +170,7 @@
         "otps": {
             "click": {
                 "no-url-available": "Aucune URL disponible pour ce code OTP",
-                "open-error": "Impossible d'ouvrir la page pour l'OTP : {{message}}"
+                "open-error": "Impossible d'ouvrir la page pour le code OTP : {{message}}"
             },
             "copy": {
                 "error": "Échec de la copie du code OTP : {{message}}",
@@ -236,7 +236,7 @@
             "unlocking": {
                 "description": "Le coffre-fort est en cours de déverrouillage...",
                 "error": "Échec du déverrouillage du coffre-fort : {{message}}",
-                "invalid-password": "Le mot de passe est invalide",
+                "invalid-password": "Mot de passe incorrect",
                 "success": "Déverrouillé avec succès : {{vault}}",
                 "title": "Déverrouillage"
             }
@@ -259,11 +259,11 @@
     },
     "save-credentials-dialog": {
         "close-button": "Fermer",
-        "credentials-fetch-error": "Échec de la récupération des accès : {{message}}",
-        "description": "Un ou plusieurs identifiants ont été enregistrés et sont prêts à être sauvegardés dans votre coffre-fort.",
+        "credentials-fetch-error": "Échec de la récupération des identifiants : {{message}}",
+        "description": "Un ou plusieurs identifiants ont été détectés et sont prêts à être enregistrés dans votre coffre-fort.",
         "disable-button": "Désactiver",
         "disable-confirm-button": "Confirmer la désactivation",
-        "error-description": "Nous n'avons pas pu récupérer les détails souhaités, désolé.",
+        "error-description": "Nous n'avons pas pu récupérer les détails souhaités, désolés.",
         "error-title": "Oups...",
         "last-login-heading": "Dernière connexion",
         "title": "Enregistrer l'identifiant",
