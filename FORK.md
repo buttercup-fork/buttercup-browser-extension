@@ -29,7 +29,7 @@ routing through any intermediary, self-hosted or not.
 
 | Field | Value | Where |
 | --- | --- | --- |
-| Display name | `Buttercup (CodeKunde)` | `resources/manifest.v2.json`, `resources/manifest.v3.json` |
+| Display name | `Buttercup Password Manager (CodeKunde)` | `resources/manifest.v2.json`, `resources/manifest.v3.json` |
 | Homepage | `https://github.com/buttercup-fork/buttercup-browser-extension` | both manifests |
 | Firefox add-on ID | `{245ac273-f695-41d0-836f-ffe171c92cce}` | `resources/manifest.v2.json` → `browser_specific_settings.gecko.id` |
 
