@@ -1,8 +1,8 @@
 # Privacy policy: Buttercup Password Manager (CodeKunde) browser extension
 
-Last updated: 2026-11-16
+Last updated: 2026-12-17
 
-This policy covers the browser extension "Buttercup Password Manager (CodeKunde)", named "Buttercup (CodeKunde)" up to version 4.0.1, an independent fork of the Buttercup browser extension maintained by CodeKunde. It is not made by, or connected to, the original Buttercup project.
+This policy covers the browser extension "Buttercup Password Manager (CodeKunde)", named "Buttercup (CodeKunde)" up to version 4.0.1, an independent fork of the Buttercup browser extension. It is not made by, or connected to, the original Buttercup project. CODEKUNDE LIMITED ("CodeKunde") maintains the extension and is responsible for this policy.
 
 ## In short
 
@@ -56,6 +56,6 @@ Your vault files themselves are stored wherever you keep them through the deskto
 
 Changes to this policy are listed in the extension's changelog and on this page, with the date above.
 
-Questions: **buttercup@codekunde.net**
+Questions about this policy go to CODEKUNDE LIMITED at **buttercup@codekunde.net**.
 
 The same policy is published at https://buttercup.codekunde.net/privacy-extension.html.
