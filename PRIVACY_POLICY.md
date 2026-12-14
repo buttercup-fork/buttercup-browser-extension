@@ -1,12 +1,12 @@
-# Privacy policy: Buttercup (Codekunde) browser extension
+# Privacy policy: Buttercup Password Manager (CodeKunde) browser extension
 
 Last updated: 2026-11-16
 
-This policy covers the browser extension "Buttercup (Codekunde)", an independent fork of the Buttercup browser extension maintained by Codekunde. It is not made by, or connected to, the original Buttercup project.
+This policy covers the browser extension "Buttercup Password Manager (CodeKunde)", named "Buttercup (CodeKunde)" up to version 4.0.1, an independent fork of the Buttercup browser extension maintained by CodeKunde. It is not made by, or connected to, the original Buttercup project.
 
 ## In short
 
-- The extension collects no analytics and sends nothing to Codekunde or to any other company.
+- The extension collects no analytics and sends nothing to CodeKunde or to any other company.
 - Your vaults stay in the Buttercup desktop app on your computer. The extension asks the desktop app for what it needs over an encrypted connection on your own computer, and never keeps a copy of a vault.
 - Logins are filled into a web page only when you ask for it.
 
@@ -42,7 +42,7 @@ No vault content, password or username is kept in browser storage.
 - **Site icons:** to show an entry's icon, the extension loads `https://<site>/favicon.ico` directly from the website the entry is for. That website sees the request, as it would when you visit it. No icon service or other third party is used, so no one else learns which sites your vault holds logins for.
 - **Filling and opening sites:** when you choose to fill a login, the username, password or one-time code goes into that page's form. When you open an entry's site from the extension, your browser goes to that site.
 - **Clipboard:** when you copy a username, password or one-time code, it is placed on your system clipboard, where other programs can read it.
-- **The browser stores:** Google (Chrome Web Store) and Mozilla (Firefox Add-ons) may keep their own statistics about the extension, such as install counts, under their own privacy policies. Codekunde does not receive any data about you from them.
+- **The browser stores:** Google (Chrome Web Store) and Mozilla (Firefox Add-ons) may keep their own statistics about the extension, such as install counts, under their own privacy policies. CodeKunde does not receive any data about you from them.
 
 Your vault files themselves are stored wherever you keep them through the desktop app (a local file or a cloud storage service you chose). The desktop app encrypts them before they are saved; that is covered by the desktop app, not this extension.
 
