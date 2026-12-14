@@ -1,6 +1,6 @@
 # Buttercup browser extension changelog
 
-## Unreleased
+## v4.1.0 (CodeKunde fork, 2026-12-17)
 
  * **Added**: French translation, contributed by Virvolta (GitHub pull request #2). The extension shows it when the browser's language is French (B-847)
  * **Changed**: the "can't reach the desktop app" message now names where browser access is switched on in the desktop app: **Buttercup → Preferences → Connectivity → Enable browser access**. The idea came from Virvolta (GitHub pull request #3) (B-847)
