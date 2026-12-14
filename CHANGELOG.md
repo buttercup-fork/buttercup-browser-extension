@@ -6,6 +6,7 @@
  * **Changed**: the "can't reach the desktop app" message now names where browser access is switched on in the desktop app: **Buttercup → Preferences → Connectivity → Enable browser access**. The idea came from Virvolta (GitHub pull request #3) (B-847)
  * **Changed**: a login saved from a page becomes a **Login** entry with the page's address in its URL field, instead of a **Website** entry. Login and Website differed only in that field, and Buttercup Desktop now offers only Login. The address is kept with any Desktop version, so the entry is still offered on that site; Desktop 3.0.0 shows it as a custom field named `url`. Website entries already in a vault work as before and show the Login icon (B-811)
  * **Changed**: the welcome page now tells you to turn on browser access under **Buttercup → Preferences… → Connectivity** in the desktop app. It named the desktop app's **Connection** menu, which Buttercup Desktop is dropping; the Preferences switch exists in every Desktop version (B-836)
+ * **Changed**: the core library is now 8.2.0 (was a build from just before 8.0.0). The extension uses its entry types and field helpers only; vaults are opened by the desktop app (B-822)
 
 ## v4.0.1 (CodeKunde fork, 2026-11-24)
 
