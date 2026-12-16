@@ -1,6 +1,6 @@
 # Buttercup browser extension changelog
 
-## Unreleased
+## v4.1.0 (CodeKunde fork, 2026-12-17)
 
  * **Added**: French translation, contributed by Virvolta (GitHub pull request #2). The extension shows it when the browser's language is French (B-847)
  * **Changed**: the "can't reach the desktop app" message now names where browser access is switched on in the desktop app: **Buttercup → Preferences → Connectivity → Enable browser access**. The idea came from Virvolta (GitHub pull request #3) (B-847)
@@ -8,6 +8,7 @@
  * **Changed**: the welcome page now tells you to turn on browser access under **Buttercup → Preferences… → Connectivity** in the desktop app. It named the desktop app's **Connection** menu, which Buttercup Desktop is dropping; the Preferences switch exists in every Desktop version (B-836)
  * **Changed**: the extension is now called **Buttercup Password Manager (CodeKunde)** in the browser and the stores (was Buttercup (CodeKunde)), so a search for "buttercup password manager" can find it. It is the same extension, with the same ID and settings (B-902)
  * **Changed**: the core library is now 8.2.0 (was a build from just before 8.0.0). The extension uses its entry types and field helpers only; vaults are opened by the desktop app (B-822)
+ * **Changed**: the privacy policy has the extension's new name and names the company responsible for it, CODEKUNDE LIMITED. What the extension reads, stores and sends is the same
 
 ## v4.0.1 (CodeKunde fork, 2026-11-24)
 

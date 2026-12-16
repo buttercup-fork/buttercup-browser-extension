@@ -1,6 +1,6 @@
 {
   "name": "buttercup-browser-extension",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "description": "Buttercup browser extension",
   "exports": "./dist/background/index.js",
   "type": "module",
