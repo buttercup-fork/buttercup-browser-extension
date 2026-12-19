@@ -5,6 +5,7 @@ import { useAsync, useAsyncWithTimer } from "../../shared/hooks/async.js";
 import { t } from "../../shared/i18n/trans.js";
 import { localisedErrorMessage } from "../../shared/library/error.js";
 import { getToaster } from "../../shared/services/notifications.js";
+import { connectionCheckFailedToast } from "../library/connectionToast.js";
 import {
     getDesktopConnectionAvailable,
     getOTPs,
@@ -30,14 +31,14 @@ export function useDesktopConnectionState(): DesktopConnectionState {
     useEffect(() => {
         if (!error) return;
         console.error(error);
-        const message = t("error.desktop.connection-check-failed", { message: localisedErrorMessage(error) });
+        const { key, message } = connectionCheckFailedToast(t, localisedErrorMessage(error));
         getToaster().show(
             {
                 intent: Intent.DANGER,
                 message,
                 timeout: 5000
             },
-            btoa(message)
+            key
         );
     }, [error]);
     if (error) {
