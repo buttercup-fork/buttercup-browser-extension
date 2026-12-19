@@ -1,5 +1,9 @@
 # Buttercup browser extension changelog
 
+## v4.1.1 (CodeKunde fork, 2026-12-20)
+
+ * **Fixed**: when the desktop app was closed or could not be reached, the toolbar popup and the in-page login dialog showed "Unexpected Application Error! String contains an invalid character" instead of the "Could not reach the Buttercup desktop app" message. The arrow (→) that 4.1.0 added to that message broke how the message was labelled; the label is now fixed text (B-931)
+
 ## v4.1.0 (CodeKunde fork, 2026-12-17)
 
  * **Added**: French translation, contributed by Virvolta (GitHub pull request #2). The extension shows it when the browser's language is French (B-847)
